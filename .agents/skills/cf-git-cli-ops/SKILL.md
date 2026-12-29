@@ -17,10 +17,11 @@ description: >-
 
 ## 2. Release & Version Control Workflow (แทน `release/patch/` เดิม)
 1. **ห้ามแก้สดบน `main` สำหรับฟีเจอร์ใหญ่:** แตก branch `feat/<slug>` หรือ `fix/<slug>` แล้ว `git push -u origin <branch>` → Cloudflare Pages สร้าง **Preview URL** อัตโนมัติให้ทดสอบก่อน merge เข้า `main`
-2. **Semantic Versioning Tags:** เมื่อขึ้นเวอร์ชันใช้งานจริงในห้องเรียน ให้ติด tag ทุกครั้ง:
+2. **Semantic Versioning Tags & `version.json` Sync:** เมื่อขึ้นเวอร์ชันใช้งานจริงในห้องเรียน ให้แก้เลขเวอร์ชันใน `public/version.json` ให้ตรงกับ Tag ก่อน commit + tag เสมอ:
    ```zsh
-   git tag -a v1.0.0 -m "Release v1.0.0: W11 PDPA + Hybrid Bingo #745481"
-   git push origin --tags
+   # อัปเดต public/version.json เป็น v1.x.y แล้วจึง commit + tag
+   git tag -a v1.x.y -m "Release v1.x.y: ..."
+   git push origin main --tags
    ```
 3. **Expand-and-Contract D1 Migrations (`[G]`):**
    - ไฟล์ใหม่ใน `db/migrations/000X_<name>.sql` ต้องเป็น **Additive-only** (เพิ่มตาราง/คอลัมน์ใหม่ ไม่ลบคอลัมน์ที่โค้ดเก่ายังใช้อยู่) เพื่อให้ Rollback โค้ดเก่าได้โดย DB ไม่พัง

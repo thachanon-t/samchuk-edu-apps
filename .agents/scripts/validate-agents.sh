@@ -111,6 +111,24 @@ run_hook_test "deny PDPA path" '{"toolName":"read_file","toolInput":{"Path":"/Us
 run_hook_test "deny force push" '{"toolName":"run_command","toolInput":{"CommandLine":"git push --force origin main"}}' "deny"
 run_hook_test "deny remote D1 DROP" '{"toolName":"run_command","toolInput":{"CommandLine":"npx wrangler d1 execute db --remote --command \"DROP TABLE pa_scores\""}}' "deny"
 
+# 7. Version badge & version.json deterministic sync check
+VER_FILE="$ROOT_DIR/public/version.json"
+if [[ -f "$VER_FILE" ]] && jq -e '.version | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")' "$VER_FILE" >/dev/null 2>&1; then
+  VER_VAL=$(jq -r '.version' "$VER_FILE")
+  ok "Valid public/version.json ($VER_VAL)"
+else
+  fail "Missing or invalid public/version.json (expected semver vX.Y.Z)"
+fi
+
+for hf in "$ROOT_DIR"/public/*.html "$ROOT_DIR"/public/*/*.html; do
+  [[ -f "$hf" ]] || continue
+  if grep -q 'version-badge\.js' "$hf"; then
+    ok "Version badge linked: ${hf#$ROOT_DIR/}"
+  else
+    fail "Missing /shared/version-badge.js in ${hf#$ROOT_DIR/}"
+  fi
+done
+
 echo "---"
 echo "Summary: ${FAIL} FAIL, ${WARN} WARN"
 (( FAIL == 0 && WARN == 0 ))
