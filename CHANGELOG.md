@@ -2,6 +2,11 @@
 
 บันทึกการเปลี่ยนแปลงเชิงวิศวกรรมฉบับเต็มสำหรับทีมพัฒนาและ Git Audit Trail (อ้างอิงมาตรฐาน Keep a Changelog + Semantic Versioning) — ส่วนหน้าเว็บ Production แสดงเฉพาะสรุปสั้นสำหรับผู้ใช้จาก `public/version.json`
 
+## [v1.3.0] - 2026-12-29
+### Art Direction & Safe VFX (Retro Bingo Hall)
+- **`public/bingo/display.html` & `public/bingo/player.css`:** ออกแบบธีม **Retro Bingo Hall** อิงงานวิจัย (`Piepenbrock 2013/2014` Positive Polarity กระดาษครีม `#FBF6EA` + หมึก `#1C1917` คอนทราสต์ >14:1, แดงทับทิม `#B91C1C`, ทองเหลือง `#D97706`, ขอบตั๋วบอร์ดเกม `3px` + เงาแข็ง `6px 6px 0`)
+- **Safe Compositor-Only VFX (`vfx.md` / WCAG 2.2.2 / 2.3.1 / 2.3.3):** เพิ่ม Word-Pop (`280ms`), Gold Ticket Sheen (`550ms`), และ Retro Dauber Stamp (`220ms`) โดยขยับเฉพาะ `transform`/`opacity` เท่านั้น ไม่มีลูปวนซ้ำ ไม่มีแสงวาบ และรองรับ `prefers-reduced-motion` 100%
+
 ## [v1.2.1] - 2026-12-29
 ### Improved (Projector UI/UX — Positive Polarity & Visual Hierarchy)
 - **`public/bingo/display.html`:** ออกแบบใหม่ตามหลัก `ui-visual.md` (Piepenbrock 2013/2014 Positive Polarity ตัวเข้มบนพื้นสว่าง + คอนทราสต์ระดับ AAA), ขยายคอลัมน์กติกาชนะเป็น `420px` ให้มินิกริด 3 แนวใหญ่ชัดจากหลังห้อง (Schubbe 2020), และย้ายสถานะซิงก์ขึ้น Topbar พร้อมกันพื้นที่ `padding-right: 140px` ที่ footer ไม่ให้ซ้อนกับชิปเวอร์ชันมุมขวาล่าง
