@@ -2,6 +2,10 @@
 
 บันทึกการเปลี่ยนแปลงเชิงวิศวกรรมฉบับเต็มสำหรับทีมพัฒนาและ Git Audit Trail (อ้างอิงมาตรฐาน Keep a Changelog + Semantic Versioning) — ส่วนหน้าเว็บ Production แสดงเฉพาะสรุปสั้นสำหรับผู้ใช้จาก `public/version.json`
 
+## [v1.2.1] - 2026-12-29
+### Improved (Projector UI/UX — Positive Polarity & Visual Hierarchy)
+- **`public/bingo/display.html`:** ออกแบบใหม่ตามหลัก `ui-visual.md` (Piepenbrock 2013/2014 Positive Polarity ตัวเข้มบนพื้นสว่าง + คอนทราสต์ระดับ AAA), ขยายคอลัมน์กติกาชนะเป็น `420px` ให้มินิกริด 3 แนวใหญ่ชัดจากหลังห้อง (Schubbe 2020), และย้ายสถานะซิงก์ขึ้น Topbar พร้อมกันพื้นที่ `padding-right: 140px` ที่ footer ไม่ให้ซ้อนกับชิปเวอร์ชันมุมขวาล่าง
+
 ## [v1.2.0] - 2026-12-29
 ### Added & Improved (Offline-First Zero-Quota Projector Sync)
 - **`public/bingo/index.html`:** ย้ายปุ่ม `📺 เปิดจอโปรเจกเตอร์ (จอที่ 2)` มาไว้ที่แถบควบคุมพิธีกรหลัก (`.caller-stage`) เปิดใช้ได้ตลอดเวลาทั้งโหมดกระดาษล้วน (Offline) และโหมดออนไลน์
