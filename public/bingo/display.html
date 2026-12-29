@@ -54,36 +54,36 @@
       background: var(--brass-soft);
       color: var(--ink);
       border: 2px solid var(--border);
-      padding: 3px 12px;
+      padding: 4px 14px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 20px;
     }
-    .brand h1 { font-size: 26px; font-weight: 700; }
+    .brand h1 { font-size: 28px; font-weight: 700; }
     .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .pill {
       background: rgba(255, 253, 248, 0.18);
       border: 2px solid rgba(255, 253, 248, 0.55);
-      padding: 5px 14px;
+      padding: 6px 16px;
       border-radius: 999px;
-      font-size: 16px;
+      font-size: 20px;
       font-weight: 700;
     }
     .sync-pill {
       background: #dcfce7;
       color: #14532d;
       border: 2px solid var(--border);
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 18px;
       font-weight: 700;
     }
     .btn-fs {
       font-family: inherit;
-      font-size: 15px;
+      font-size: 18px;
       font-weight: 700;
-      padding: 7px 14px;
-      min-height: 40px;
+      padding: 8px 16px;
+      min-height: 44px;
       border-radius: 10px;
       border: 2px solid var(--border);
       background: var(--brass-soft);
@@ -93,7 +93,7 @@
     }
     .main-grid {
       display: grid;
-      grid-template-columns: 1fr 430px;
+      grid-template-columns: 1fr 460px;
       gap: 22px;
       min-height: 0;
     }
@@ -168,8 +168,8 @@
       z-index: 1;
     }
     .bingo-ball {
-      width: 58px;
-      height: 58px;
+      width: 66px;
+      height: 66px;
       border-radius: 50%;
       background: var(--crimson);
       color: #fffdf8;
@@ -177,7 +177,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
+      font-size: 28px;
       font-weight: 700;
       box-shadow: 3px 3px 0 var(--border);
     }
@@ -185,15 +185,15 @@
       background: var(--brass-soft);
       color: var(--ink);
       border: 2px solid var(--border);
-      font-size: 22px;
+      font-size: 26px;
       font-weight: 700;
-      padding: 6px 18px;
+      padding: 6px 22px;
       border-radius: 999px;
     }
     .current-word {
       position: relative;
       z-index: 1;
-      font-size: clamp(50px, 7.5vw, 110px);
+      font-size: clamp(56px, 8vw, 118px);
       font-weight: 700;
       line-height: 1.25;
       color: var(--ink);
@@ -209,7 +209,7 @@
       padding: 14px 20px;
     }
     .prev-label {
-      font-size: 16px;
+      font-size: 20px;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 10px;
@@ -223,12 +223,12 @@
       background: var(--paper);
       border: 2px solid var(--border);
       color: var(--ink);
-      padding: 7px 15px;
+      padding: 8px 16px;
       border-radius: 10px;
-      font-size: 21px;
+      font-size: 26px;
       font-weight: 700;
     }
-    .prev-chip small { color: var(--crimson); margin-right: 6px; font-size: 16px; }
+    .prev-chip small { color: var(--crimson); margin-right: 6px; font-size: 20px; }
     .side-col {
       display: flex;
       flex-direction: column;
@@ -246,7 +246,7 @@
       background: linear-gradient(180deg, #fffdf8 0%, #fef3c7 100%);
     }
     .side-title {
-      font-size: 22px;
+      font-size: 26px;
       font-weight: 700;
       color: var(--crimson-dark);
       margin-bottom: 14px;
@@ -262,7 +262,7 @@
     }
     .pattern-item span {
       display: block;
-      font-size: 18px;
+      font-size: 22px;
       color: var(--ink);
       margin-top: 8px;
       font-weight: 700;
@@ -289,9 +289,10 @@
       margin-top: 14px;
       padding-top: 12px;
       border-top: 2px dashed rgba(28, 25, 23, 0.25);
-      font-size: 17px;
+      font-size: 22px;
       color: var(--ink);
       font-weight: 700;
+      line-height: 1.55;
     }
     .qr-card {
       display: flex;
@@ -299,8 +300,8 @@
       gap: 16px;
     }
     .qr-card img {
-      width: 126px;
-      height: 126px;
+      width: 136px;
+      height: 136px;
       background: #fff;
       padding: 6px;
       border-radius: 12px;
@@ -308,16 +309,16 @@
       flex-shrink: 0;
     }
     .room-code-big {
-      font-size: 28px;
+      font-size: 36px;
       font-weight: 700;
       color: var(--navy);
-      line-height: 1.2;
+      line-height: 1.15;
     }
     .footer-note {
-      font-size: 14px;
+      font-size: 18px;
       font-weight: 600;
       color: var(--muted);
-      padding-right: 150px;
+      padding-right: 160px;
     }
     /* Safe Compositor-Only Keyframes (transform + opacity only, <= 550ms) */
     @keyframes vfxWordPop {
@@ -384,9 +385,9 @@
         <div class="side-card qr-card" id="qrCard" style="display:none;">
           <img id="qrImg" alt="QR เข้าร่วมเกมบิงโก">
           <div>
-            <div style="font-size:15px;font-weight:700;color:var(--ink);" id="qrTitle">สแกนรับใบออนไลน์ (#33+)</div>
+            <div style="font-size:20px;font-weight:700;color:var(--ink);" id="qrTitle">สแกนรับใบออนไลน์ (#33+)</div>
             <div class="room-code-big" id="roomCodeBig">------</div>
-            <div style="font-size:14px;color:var(--muted);margin-top:4px;">ไม่ซ้ำกับใบกระดาษ #01–#32</div>
+            <div style="font-size:18px;color:var(--muted);margin-top:4px;">ไม่ซ้ำกับใบกระดาษ #01–#32</div>
           </div>
         </div>
       </aside>

@@ -2,6 +2,11 @@
 
 บันทึกการเปลี่ยนแปลงเชิงวิศวกรรมฉบับเต็มสำหรับทีมพัฒนาและ Git Audit Trail (อ้างอิงมาตรฐาน Keep a Changelog + Semantic Versioning) — ส่วนหน้าเว็บ Production แสดงเฉพาะสรุปสั้นสำหรับผู้ใช้จาก `public/version.json`
 
+## [v1.3.1] - 2026-12-29
+### Improved (Projector Typography Floor — AVIXA DISCAS & 6-Row Sightline)
+- **`public/bingo/display.html`:** ขยายขนาดฟอนต์ทุกจุดให้ผ่านเกณฑ์ระยะชม 6–12 เมตร (คำหลัก `56–118px`, คำก่อนหน้า/หัวข้อ/ลำดับคำ `26px`, กติกาชนะ `22px`, รหัสห้อง `36px`, ป้ายรอง `18–20px`, คอลัมน์ขวา `460px`)
+- **`.agents/rules/art-visual-vfx.md`:** บรรจุเกณฑ์ **Projector & Classroom Typography Floor (`AVIXA DISCAS`)** เป็นมาตรฐานกลางสำหรับทุกจอโปรเจกเตอร์ในอนาคต
+
 ## [v1.3.0] - 2026-12-29
 ### Art Direction & Safe VFX (Retro Bingo Hall)
 - **`public/bingo/display.html` & `public/bingo/player.css`:** ออกแบบธีม **Retro Bingo Hall** อิงงานวิจัย (`Piepenbrock 2013/2014` Positive Polarity กระดาษครีม `#FBF6EA` + หมึก `#1C1917` คอนทราสต์ >14:1, แดงทับทิม `#B91C1C`, ทองเหลือง `#D97706`, ขอบตั๋วบอร์ดเกม `3px` + เงาแข็ง `6px 6px 0`)
