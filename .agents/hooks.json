@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file|write_file|edit_file|grep_search|find_by_name|list_dir",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/safety-floor-guard.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

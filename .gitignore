@@ -1,0 +1,26 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets & Local Env (NEVER commit)
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+credentials.json
+token.json
+
+# Cloudflare Wrangler & Node
+.wrangler/
+node_modules/
+dist/
+wrangler.toml
+
+# Local DB / Logs / Temp
+*.sqlite
+*.db
+*.log
+tmp/

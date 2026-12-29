@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Samchuk Edu Apps · ศูนย์รวมเกมเรียนรู้และโครงงานคอมพิวเตอร์</title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --navy:#1b365d; --ink:#1b2430; --muted:#5a6577; --border:#dde3ec; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Sarabun", system-ui, sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+    .wrap { max-width:860px; margin:0 auto; padding:32px 18px; }
+    header { background:var(--navy); color:#fff; border-radius:16px; padding:24px 28px; margin-bottom:20px; }
+    header h1 { margin:0; font-size:26px; }
+    header p { margin:6px 0 0; opacity:.9; font-size:15px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; }
+    .card h2 { margin:0 0 6px; font-size:19px; color:var(--navy); }
+    .card p { margin:0; font-size:15px; color:var(--muted); }
+    .badge { display:inline-block; margin-top:12px; font-size:13px; font-weight:700; padding:4px 10px; border-radius:999px; background:#eef2ff; color:var(--navy); }
+    footer { margin-top:24px; font-size:13px; color:var(--muted); text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Samchuk Edu Apps</h1>
+      <p>ศูนย์รวมเกมวัดและประเมินผล PA1 (ว30287) · เกม Bingo ห้องเรียน · โครงงานคอมพิวเตอร์ (Cloudflare Pages + D1)</p>
+    </header>
+    <main class="grid">
+      <section class="card">
+        <h2>เกมวัดผล PA1 (W11–W18)</h2>
+        <p>เกมแบบ Intrinsic Integration (ปัดการ์ด PDPA · จับผิดตารางข้อมูลตลาดสามชุก · สถิติเบื้องต้น) พร้อมเก็บผลปลอด PDPA</p>
+        <p style="margin-top:12px;"><a href="/w11-pdpa.html" class="badge" style="text-decoration:none;">▶ เปิดเกม W11 PDPA</a> <a href="/dashboard.html" class="badge" style="text-decoration:none;background:#ecfdf3;color:#15803d;">📊 Dashboard ครู</a></p>
+      </section>
+      <section class="card">
+        <h2>เกม Bingo สดในห้องเรียน</h2>
+        <p>Hybrid #745481: ใบกระดาษ #1–#32 เหมือนเดิม 100% + แจกใบออนไลน์ #33+ อัตโนมัติไม่ซ้ำผ่าน Cloudflare D1</p>
+        <p style="margin-top:12px;"><a href="/bingo/host.html" class="badge" style="text-decoration:none;">🎤 หน้าพิธีกร (Host)</a> <a href="/bingo/play.html" class="badge" style="text-decoration:none;background:#fef3c7;color:#b45309;">📱 หน้าผู้เล่น (QR)</a></p>
+      </section>
+      <section class="card">
+        <h2>โครงงานคอมพิวเตอร์นักเรียน</h2>
+        <p>พื้นที่ต่อยอดโครงงาน ม.5 / ศิลปหัตถกรรม บน SQLite (D1) และ Git ทำงานร่วมกัน</p>
+        <span class="badge">SQL + Git Ready</span>
+      </section>
+    </main>
+    <footer>โรงเรียนสามชุกรัตนโภคาราม · พัฒนาบน Cloudflare Pages + Workers + D1 (Zero-PII PDPA Compliant)</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ใบเล่นบิงโกออนไลน์ · Samchuk Hybrid Bingo</title>
+  <style>
+    :root { --bg:#f4f6fa; --card:#fff; --navy:#1b365d; --ink:#1b2430; --ok:#15803d; --border:#dde3ec; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Sarabun", system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:520px; margin:0 auto; padding:16px 12px 40px; }
+    header { background:var(--navy); color:#fff; border-radius:14px; padding:14px 18px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; font-size:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
+    input { width:100%; font-family:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; }
+    button { width:100%; font-family:inherit; font-size:17px; font-weight:700; padding:12px; border:none; border-radius:10px; background:var(--navy); color:#fff; cursor:pointer; }
+    button.bingo-btn { background:#d97706; margin-top:12px; }
+    .latest { text-align:center; padding:10px; background:#eef2ff; border-radius:10px; font-weight:700; color:var(--navy); margin-bottom:10px; }
+    .board { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; }
+    .cell {
+      aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; text-align:center;
+      padding:4px; font-size:13px; font-weight:600; border:2px solid var(--border); border-radius:8px; background:#fff; cursor:pointer;
+    }
+    .cell.marked { background:#dcfce7; border-color:var(--ok); color:var(--ok); }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>บิงโกออนไลน์</h1>
+      <span id="cardBadge" style="font-weight:700;">รอรับใบ</span>
+    </header>
+
+    <div class="card" id="joinCard">
+      <label style="font-weight:700;display:block;margin-bottom:4px;">รหัสห้อง</label>
+      <input id="roomInput" placeholder="เช่น SMK411">
+      <label style="font-weight:700;display:block;margin-bottom:4px;">ชื่อเล่น (ไม่ต้องใส่ชื่อ-สกุลจริง)</label>
+      <input id="nickInput" placeholder="เช่น ต้น / น้ำ" maxlength="25">
+      <button id="joinBtn">รับใบการ์ดออนไลน์ (ไม่ซ้ำใบกระดาษ) →</button>
+    </div>
+
+    <div class="card hidden" id="boardCard">
+      <div class="latest" id="latestWord">รอพิธีกรสุ่มขานคำ...</div>
+      <div class="board" id="boardGrid"></div>
+      <button class="bingo-btn" id="bingoBtn">🎉 กด BINGO! ส่งให้พิธีกรตรวจ</button>
+      <div id="claimStatus" style="text-align:center;margin-top:8px;font-size:14px;font-weight:700;color:var(--ok);"></div>
+    </div>
+  </div>
+
+  <script src="./bingo-engine.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get("room")) document.getElementById("roomInput").value = params.get("room");
+
+    let roomCode = "", nickname = "", cardNo = 0, words = [], cardCells = [];
+    const marked = new Set([12]); // FREE center
+
+    document.getElementById("joinBtn").onclick = async () => {
+      roomCode = document.getElementById("roomInput").value.trim().toUpperCase();
+      nickname = document.getElementById("nickInput").value.trim() || "ผู้เล่นออนไลน์";
+      if (!roomCode) { alert("กรุณากรอกรหัสห้อง"); return; }
+
+      const resp = await fetch("/api/bingo", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "join", room_code: roomCode })
+      });
+      const data = await resp.json();
+      if (!data.ok) { alert(data.error || "เข้าห้องไม่สำเร็จ"); return; }
+
+      cardNo = data.card_number;
+      words = data.words;
+      const deck = window.BingoEngine.generateDeck({
+        ...data.config, words, seed: data.seed, numCards: data.total_cards
+      });
+      cardCells = deck.cards[cardNo - 1].cells;
+
+      document.getElementById("cardBadge").textContent = `ใบ #${cardNo}`;
+      document.getElementById("joinCard").classList.add("hidden");
+      document.getElementById("boardCard").classList.remove("hidden");
+      renderBoard();
+      pollDrawn();
+      setInterval(pollDrawn, 2500);
+    };
+
+    function renderBoard() {
+      const grid = document.getElementById("boardGrid");
+      grid.innerHTML = "";
+      cardCells.forEach((wid, i) => {
+        const div = document.createElement("div");
+        div.className = "cell" + (marked.has(i) ? " marked" : "");
+        div.textContent = wid === -1 ? "★ FREE" : words[wid];
+        div.onclick = () => {
+          if (wid === -1) return;
+          if (marked.has(i)) marked.delete(i);
+          else marked.add(i);
+          div.classList.toggle("marked");
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    async function pollDrawn() {
+      try {
+        const resp = await fetch(`/api/bingo?room=${encodeURIComponent(roomCode)}`);
+        const data = await resp.json();
+        if (!data.ok) return;
+        const drawn = data.room.drawn_items || [];
+        if (drawn.length) {
+          const last = drawn[drawn.length - 1];
+          document.getElementById("latestWord").textContent = `คำล่าสุด (${drawn.length}): ${words[last]}`;
+        }
+      } catch (_err) {}
+    }
+
+    document.getElementById("bingoBtn").onclick = async () => {
+      await fetch("/api/bingo", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "claim", room_code: roomCode, card_number: cardNo, nickname })
+      });
+      document.getElementById("claimStatus").textContent = `✓ ส่งใบ #${cardNo} ให้พิธีกรตรวจแล้ว!`;
+    };
+  </script>
+</body>
+</html>

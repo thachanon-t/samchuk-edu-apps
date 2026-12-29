@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(.env*)",
+      "Read(.dev.vars)",
+      "Read(credentials.json)",
+      "Read(token.json)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Write(.env*)",
+      "Write(.dev.vars)",
+      "Bash(sudo *)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f *)"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+# คัดลอกไฟล์นี้เป็น wrangler.toml และแทนที่ database_id ด้วยค่าจริงจาก Cloudflare Dashboard
+# ห้าม commit wrangler.toml ที่มี database_id จริงหรือ secrets เข้า Git
+
+name = "samchuk-edu-apps"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "samchuk-edu-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "db/migrations"

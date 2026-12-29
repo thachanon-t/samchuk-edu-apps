@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher Dashboard · สรุปผลเกมวัดผล PA1 (D1)</title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --navy:#1b365d; --ink:#1b2430; --muted:#5a6577; --border:#dde3ec; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Sarabun", system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:960px; margin:0 auto; padding:24px 16px; }
+    header { background:var(--navy); color:#fff; border-radius:14px; padding:18px 22px; margin-bottom:16px; }
+    header h1 { margin:0; font-size:22px; }
+    .controls { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+    input, select, button { font-family:inherit; font-size:15px; padding:9px 12px; border-radius:8px; border:1px solid var(--border); }
+    button { background:var(--navy); color:#fff; border:none; font-weight:700; cursor:pointer; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:16px; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:15px; }
+    th, td { padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; }
+    th { background:#f8fafc; color:var(--navy); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Teacher Analytics Dashboard (PA1 / วิจัยในชั้นเรียน CAR)</h1>
+      <p style="margin:4px 0 0;opacity:.9;font-size:14px;">สรุปคะแนนจาก Cloudflare D1 (ปลอด PDPA · แสดงเฉพาะห้องและเลขที่)</p>
+    </header>
+    <div class="controls">
+      <select id="weekFilter">
+        <option value="">ทุกสัปดาห์</option>
+        <option value="W11" selected>W11 (PDPA & Tidy Data)</option>
+        <option value="W12">W12 (Data Cleaning)</option>
+        <option value="W13">W13 (สถิติเบื้องต้น)</option>
+      </select>
+      <input type="password" id="keyInput" placeholder="Teacher API Key (ถ้าตั้งไว้)">
+      <button id="loadBtn">โหลดรายงาน</button>
+      <button id="csvBtn" style="background:#0f766e;">ส่งออก CSV (PA1/CAR)</button>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 10px;font-size:18px;color:var(--navy);">สรุปรายห้อง (SQL GROUP BY)</h2>
+      <table>
+        <thead><tr><th>สัปดาห์</th><th>ห้อง</th><th>จำนวนครั้ง</th><th>คะแนนเฉลี่ย (%)</th><th>ผ่านเกณฑ์ ≥75%</th></tr></thead>
+        <tbody id="summaryBody"><tr><td colspan="5">กดปุ่ม "โหลดรายงาน" เพื่อดึงข้อมูลจาก D1</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 10px;font-size:18px;color:var(--navy);">รายการล่าสุด (ปลอดชื่อ-สกุล)</h2>
+      <table>
+        <thead><tr><th>สัปดาห์</th><th>ห้อง</th><th>เลขที่</th><th>คะแนน</th><th>คอมโบ</th><th>หัวข้อที่พลาด</th><th>เวลา</th></tr></thead>
+        <tbody id="rowsBody"><tr><td colspan="7">-</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    let lastRows = [];
+    document.getElementById("loadBtn").onclick = async () => {
+      const week = document.getElementById("weekFilter").value;
+      const key = document.getElementById("keyInput").value;
+      const url = week ? `/api/admin/scores?week=${encodeURIComponent(week)}` : "/api/admin/scores";
+      const resp = await fetch(url, { headers: key ? { "x-teacher-key": key } : {} });
+      const data = await resp.json();
+      if (!data.ok) { alert(data.error || "โหลดข้อมูลไม่สำเร็จ"); return; }
+      lastRows = data.rows || [];
+      document.getElementById("summaryBody").innerHTML = (data.summary || []).map(s =>
+        `<tr><td>${s.week}</td><td>${s.room}</td><td>${s.attempts}</td><td>${s.avg_pct}%</td><td>${s.passed_count}</td></tr>`
+      ).join("") || `<tr><td colspan="5">ยังไม่มีข้อมูล</td></tr>`;
+      document.getElementById("rowsBody").innerHTML = lastRows.map(r =>
+        `<tr><td>${r.week}</td><td>${r.room}</td><td>${r.seat_no}</td><td>${r.score}/${r.max_score}</td><td>${r.max_streak}</td><td>${r.missed_tags}</td><td>${r.created_at}</td></tr>`
+      ).join("") || `<tr><td colspan="7">ยังไม่มีข้อมูล</td></tr>`;
+    };
+    document.getElementById("csvBtn").onclick = () => {
+      if (!lastRows.length) { alert("ยังไม่มีข้อมูลสำหรับส่งออก"); return; }
+      const header = "week,game_slug,room,seat_no,score,max_score,max_streak,missed_tags,created_at";
+      const lines = lastRows.map(r => [r.week, r.game_slug, r.room, r.seat_no, r.score, r.max_score, r.max_streak, `"${String(r.missed_tags).replace(/"/g, '""')}"`, r.created_at].join(","));
+      const blob = new Blob(["\uFEFF" + [header, ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pa1-scores-d1.csv";
+      a.click();
+    };
+  </script>
+</body>
+</html>
