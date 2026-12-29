@@ -250,8 +250,8 @@
           </p>
         </div>
 
-        <div class="side-card qr-wrap">
-          <div class="side-title">สแกนรับใบออนไลน์ (#33+)</div>
+        <div class="side-card qr-wrap" id="qrCard" style="display:none;">
+          <div class="side-title" id="qrTitle">สแกนรับใบออนไลน์ (#33+)</div>
           <img id="qrImg" alt="QR เข้าร่วมเกมบิงโก">
           <div class="room-code-big" id="roomCodeBig">------</div>
           <div style="font-size:13px;color:#cbd5e1;">เข้าเล่นได้ทันที ไม่ซ้ำใบกระดาษ</div>
@@ -260,14 +260,16 @@
     </div>
 
     <footer class="footer-note">
-      <span>โรงเรียนสามชุกรัตนโภคาราม · Hybrid Paper + Online Bingo (Cloudflare D1)</span>
-      <span id="syncStatus">กำลังเชื่อมต่อห้อง...</span>
+      <span>โรงเรียนสามชุกรัตนโภคาราม · Hybrid Paper + Online Bingo (Local-First 0ms Sync)</span>
+      <span id="syncStatus">พร้อมเชื่อมต่อหน้าพิธีกร...</span>
     </footer>
   </div>
 
   <script>
+    const PROJECTOR_STORAGE_KEY = "samchuk_bingo_projector_state_v1";
     const params = new URLSearchParams(location.search);
-    const roomCode = (params.get("room") || "").trim().toUpperCase();
+    let remoteRoomCode = (params.get("room") || "").trim().toUpperCase();
+    let hasLocalHost = false;
 
     // Render 3 Dual-Coding Mini Grids (Row, Column, Diagonal)
     (function renderWinPatterns() {
@@ -287,15 +289,92 @@
       else document.exitFullscreen?.();
     };
 
-    if (!roomCode) {
-      document.getElementById("callSeq").textContent = "ยังไม่ได้ระบุรหัสห้อง";
-      document.getElementById("currentWord").textContent = "เปิดจากปุ่ม 📺 บนหน้าพิธีกร";
-      document.getElementById("syncStatus").textContent = "ไม่พบพารามิเตอร์ ?room=...";
-    } else {
-      const playUrl = `${location.origin}/bingo/play.html?room=${encodeURIComponent(roomCode)}`;
-      document.getElementById("roomCodeBig").textContent = roomCode;
-      document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(playUrl)}`;
+    function renderState(s, sourceLabel) {
+      if (!s) return;
+      const words = Array.isArray(s.words) ? s.words : [];
+      const called = Array.isArray(s.calledIds) ? s.calledIds : [];
+      const claims = Array.isArray(s.claims) ? s.claims : [];
+      const roomCode = (s.roomCode || "").trim().toUpperCase();
 
+      document.getElementById("roomTitle").textContent = `${s.title || "BINGO!"} · จอโปรเจกเตอร์`;
+      document.getElementById("headerTag").textContent = s.headerTag || "#Technology";
+      document.getElementById("countPill").textContent = `ขานแล้ว ${called.length} / ${words.length} คำ`;
+
+      const playerPill = document.getElementById("playerPill");
+      const qrCard = document.getElementById("qrCard");
+      if (roomCode) {
+        playerPill.style.display = "";
+        playerPill.textContent = `ออนไลน์ ${s.joinedCount || 0} คน`;
+        qrCard.style.display = "";
+        document.getElementById("qrTitle").textContent = `สแกนรับใบออนไลน์ (#${s.onlineStartCardId || 33}+)`;
+        document.getElementById("roomCodeBig").textContent = roomCode;
+        const playUrl = `${location.origin}/bingo/play.html?room=${encodeURIComponent(roomCode)}`;
+        const qrImg = document.getElementById("qrImg");
+        const targetSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(playUrl)}`;
+        if (qrImg.src !== targetSrc) qrImg.src = targetSrc;
+      } else {
+        playerPill.style.display = "none";
+        qrCard.style.display = "none";
+      }
+
+      document.getElementById("syncStatus").textContent = sourceLabel;
+
+      if (called.length === 0) {
+        document.getElementById("callSeq").textContent = "พร้อมเริ่มเกม!";
+        document.getElementById("currentWord").textContent = "รอคำแรกจากพิธีกร";
+        document.getElementById("prevChips").innerHTML = `<span style="color:#94a3b8;font-size:17px;">ยังไม่มีคำก่อนหน้า</span>`;
+      } else {
+        const latestId = called[called.length - 1];
+        document.getElementById("callSeq").textContent = `คำล่าสุด (ลำดับที่ ${called.length})`;
+        document.getElementById("currentWord").textContent = words[latestId] || `#${latestId}`;
+
+        const prev = called.slice(0, -1).slice(-5).reverse();
+        document.getElementById("prevChips").innerHTML = prev.length
+          ? prev.map((id, idx) => `<span class="prev-chip"><small>#${called.length - 1 - idx}</small>${words[id] || id}</span>`).join("")
+          : `<span style="color:#94a3b8;font-size:17px;">ยังไม่มีคำก่อนหน้า</span>`;
+      }
+
+      const banner = document.getElementById("bingoBanner");
+      if (claims.length > 0) {
+        const latestClaim = claims[claims.length - 1];
+        banner.textContent = `🎉 มีผู้กด BINGO! · ${latestClaim.playerName} (ใบ #${latestClaim.cardId}) — กำลังตรวจสอบ!`;
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+    }
+
+    // 1. Local-First Sync via BroadcastChannel + localStorage (0ms latency, 0 Cloudflare quota!)
+    function loadLocalSnapshot() {
+      try {
+        const raw = localStorage.getItem(PROJECTOR_STORAGE_KEY);
+        if (raw) {
+          hasLocalHost = true;
+          renderState(JSON.parse(raw), "ซิงก์ตรงจากเครื่องพิธีกร (0ms · ไม่ใช้โควตาเน็ต)");
+        }
+      } catch (_e) {}
+    }
+
+    const ch = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("samchuk_bingo_projector_v1") : null;
+    if (ch) {
+      ch.onmessage = (ev) => {
+        if (ev && ev.data && ev.data.type === "STATE") {
+          hasLocalHost = true;
+          renderState(ev.data.payload, "ซิงก์สดจากหน้าพิธีกร (0ms · ไม่ใช้โควตาเน็ต)");
+        }
+      };
+      ch.postMessage({ type: "REQUEST_STATE" });
+    }
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === PROJECTOR_STORAGE_KEY && ev.newValue) {
+        hasLocalHost = true;
+        renderState(JSON.parse(ev.newValue), "ซิงก์สดจากหน้าพิธีกร (0ms · ไม่ใช้โควตาเน็ต)");
+      }
+    });
+    loadLocalSnapshot();
+
+    // 2. Remote Fallback ONLY if opened on a DIFFERENT device with ?room=... and no local host
+    if (remoteRoomCode) {
       let etag = "";
       let pollDelay = 4000;
       let timer = null;
@@ -304,74 +383,40 @@
       function schedulePoll() {
         if (timer) clearTimeout(timer);
         timer = null;
-        if (closed || document.visibilityState === "hidden") return;
-        timer = setTimeout(poll, pollDelay);
+        if (hasLocalHost || closed || document.visibilityState === "hidden") return;
+        timer = setTimeout(pollRemote, pollDelay);
       }
 
-      async function poll() {
-        if (closed || document.visibilityState === "hidden") return;
+      async function pollRemote() {
+        if (hasLocalHost || closed || document.visibilityState === "hidden") return;
         try {
           const headers = etag ? { "if-none-match": etag } : {};
-          const resp = await fetch(`/api/bingo?room=${encodeURIComponent(roomCode)}`, { cache: "no-store", headers });
-          if (resp.status === 304) {
-            pollDelay = 4000;
-            schedulePoll();
-            return;
-          }
+          const resp = await fetch(`/api/bingo?room=${encodeURIComponent(remoteRoomCode)}`, { cache: "no-store", headers });
+          if (resp.status === 304) { pollDelay = 4000; schedulePoll(); return; }
           const data = await resp.json();
           if (!data.ok || !data.room) { schedulePoll(); return; }
           etag = resp.headers.get("etag") || "";
           pollDelay = 4000;
           const r = data.room;
-          const words = (r.deckConfig && r.deckConfig.words) || [];
-          const called = Array.isArray(r.calledIds) ? r.calledIds : [];
-          const claims = Array.isArray(data.claims) ? data.claims : [];
-
-          document.getElementById("roomTitle").textContent = `${r.title || "BINGO!"} · จอโปรเจกเตอร์`;
-          document.getElementById("headerTag").textContent = r.headerTag || "#Technology";
-          document.getElementById("countPill").textContent = `ขานแล้ว ${called.length} / ${words.length} คำ`;
-          document.getElementById("playerPill").textContent = `ออนไลน์ ${r.joinedCount || 0} คน`;
-          document.getElementById("syncStatus").textContent = r.status === "closed"
-            ? `ห้องปิดแล้ว (หยุดซิงก์ประหยัดโควตา)`
-            : `ซิงก์สดทุก 4 วิ · ห้อง ${roomCode}`;
-
           if (r.status === "closed") closed = true;
-
-          if (called.length === 0) {
-            document.getElementById("callSeq").textContent = "พร้อมเริ่มเกม!";
-            document.getElementById("currentWord").textContent = "รอคำแรกจากพิธีกร";
-            document.getElementById("prevChips").innerHTML = `<span style="color:#94a3b8;font-size:17px;">ยังไม่มีคำก่อนหน้า</span>`;
-          } else {
-            const latestId = called[called.length - 1];
-            document.getElementById("callSeq").textContent = `คำล่าสุด (ลำดับที่ ${called.length})`;
-            document.getElementById("currentWord").textContent = words[latestId] || `#${latestId}`;
-
-            const prev = called.slice(0, -1).slice(-5).reverse();
-            document.getElementById("prevChips").innerHTML = prev.length
-              ? prev.map((id, idx) => `<span class="prev-chip"><small>#${called.length - 1 - idx}</small>${words[id] || id}</span>`).join("")
-              : `<span style="color:#94a3b8;font-size:17px;">ยังไม่มีคำก่อนหน้า</span>`;
-          }
-
-          const banner = document.getElementById("bingoBanner");
-          if (claims.length > 0) {
-            const latestClaim = claims[claims.length - 1];
-            banner.textContent = `🎉 มีผู้กด BINGO! · ${latestClaim.playerName} (ใบ #${latestClaim.cardId}) — กำลังตรวจสอบ!`;
-            banner.classList.add("show");
-          } else {
-            banner.classList.remove("show");
-          }
+          renderState({
+            title: r.title,
+            headerTag: r.headerTag,
+            words: (r.deckConfig && r.deckConfig.words) || [],
+            calledIds: r.calledIds || [],
+            roomCode: remoteRoomCode,
+            onlineStartCardId: r.onlineStartCardId || 33,
+            joinedCount: r.joinedCount || 0,
+            claims: data.claims || []
+          }, closed ? "ห้องปิดแล้ว (หยุดซิงก์)" : `ซิงก์ระยะไกลจาก D1 · ห้อง ${remoteRoomCode}`);
         } catch (_e) {
           pollDelay = Math.min(30000, pollDelay * 2);
-          document.getElementById("syncStatus").textContent = "กำลังลองเชื่อมต่อใหม่...";
         } finally {
           schedulePoll();
         }
       }
 
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && !closed) { pollDelay = 4000; poll(); }
-      });
-      poll();
+      setTimeout(() => { if (!hasLocalHost) pollRemote(); }, 800);
     }
   </script>
   <script src="/shared/version-badge.js" defer></script>

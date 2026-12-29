@@ -467,7 +467,6 @@
           </div>
 
           <div class="btn-row">
-            <button type="button" class="btn btn-primary btn-sm" id="btnOpenProjectorDisplay" style="background:#0f766e;" onclick="const c=document.getElementById('onlineRoomCodeDisplay').textContent.trim(); if(c&&c!=='------') window.open('display.html?room='+encodeURIComponent(c),'_blank');">📺 เปิดจอโปรเจกเตอร์ (จอที่ 2)</button>
             <button type="button" class="btn btn-primary btn-sm" id="btnShowOnlineQr">📱 แสดง QR ขึ้นจอใหญ่</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btnCopyOnlineUrl">📋 คัดลอกลิงก์</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btnShowOfflineQrActive">📴 QR สำรองออฟไลน์</button>
@@ -499,6 +498,9 @@
                 สุ่มขานคำถัดไป
               </button>
               <button class="btn btn-secondary" id="btnResetCaller">เริ่มเกมใหม่</button>
+              <button type="button" class="btn btn-primary" id="btnOpenProjectorDisplay" style="background:#0f766e;" onclick="const c=document.getElementById('onlineRoomCodeDisplay')?.textContent?.trim(); window.open(c&&c!=='------' ? 'display.html?room='+encodeURIComponent(c) : 'display.html', 'samchuk_bingo_projector');">
+                📺 เปิดจอโปรเจกเตอร์ (จอที่ 2)
+              </button>
             </div>
           </div>
 

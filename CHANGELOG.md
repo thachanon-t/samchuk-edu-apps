@@ -2,6 +2,11 @@
 
 บันทึกการเปลี่ยนแปลงเชิงวิศวกรรมฉบับเต็มสำหรับทีมพัฒนาและ Git Audit Trail (อ้างอิงมาตรฐาน Keep a Changelog + Semantic Versioning) — ส่วนหน้าเว็บ Production แสดงเฉพาะสรุปสั้นสำหรับผู้ใช้จาก `public/version.json`
 
+## [v1.2.0] - 2026-12-29
+### Added & Improved (Offline-First Zero-Quota Projector Sync)
+- **`public/bingo/index.html`:** ย้ายปุ่ม `📺 เปิดจอโปรเจกเตอร์ (จอที่ 2)` มาไว้ที่แถบควบคุมพิธีกรหลัก (`.caller-stage`) เปิดใช้ได้ตลอดเวลาทั้งโหมดกระดาษล้วน (Offline) และโหมดออนไลน์
+- **`public/bingo/app.js` & `display.html`:** ใช้ W3C `BroadcastChannel` + `localStorage` ซิงก์จอที่ 1 → จอที่ 2 แบบ **0ms Latency และ 0 Cloudflare Quota** (ซ่อนกล่อง QR อัตโนมัติเมื่อเล่นกระดาษล้วน และยังคง Remote D1 fallback กรณีเปิดจอที่ 2 บนคอมพิวเตอร์อีกเครื่อง)
+
 ## [v1.1.3] - 2026-12-29
 ### Changed
 - **`.agents/rules/cloudflare-webapp-standards.md` & `cf-git-cli-ops/SKILL.md`:** บรรจุมาตรฐานประหยัดโควตา Cloudflare (Request Coalescing, ≥4s Polling, Page Visibility Pause, Auto-Stop on Closed, Exponential Backoff, ETag 304) และมาตรฐานแยก Dual Changelog (`CHANGELOG.md` สำหรับ Dev vs `public/version.json` สำหรับหน้าเว็บ)

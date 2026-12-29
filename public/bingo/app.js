@@ -3,6 +3,36 @@
 
   const STORAGE_KEY = 'research_bingo_studio_v5_d1';
   const DECK_STORAGE_KEY = 'research_bingo_saved_deck_v5_d1';
+  const PROJECTOR_STORAGE_KEY = 'samchuk_bingo_projector_state_v1';
+  const projectorChannel = typeof BroadcastChannel !== 'undefined'
+    ? new BroadcastChannel('samchuk_bingo_projector_v1')
+    : null;
+
+  function broadcastToProjector() {
+    if (!state.deck) return;
+    const calledIds = state.callerOrder.slice(0, state.callerCursor);
+    const payload = {
+      title: state.cardTitle || 'BINGO!',
+      headerTag: state.headerTag || '#Technology',
+      words: state.deck.words || [],
+      calledIds,
+      roomCode: state.online && state.online.activeRoomCode ? state.online.activeRoomCode : '',
+      onlineStartCardId: Number($('onlineStartCardInput')?.value) || 33,
+      joinedCount: state.online ? Number(state.online.joinedCount || 0) : 0,
+      claims: state.online && Array.isArray(state.online.claims) ? state.online.claims : [],
+      ts: Date.now()
+    };
+    try { localStorage.setItem(PROJECTOR_STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+    if (projectorChannel) {
+      try { projectorChannel.postMessage({ type: 'STATE', payload }); } catch (_) {}
+    }
+  }
+
+  if (projectorChannel) {
+    projectorChannel.onmessage = (ev) => {
+      if (ev && ev.data && ev.data.type === 'REQUEST_STATE') broadcastToProjector();
+    };
+  }
   const DECK_HISTORY_KEY = 'research_bingo_deck_history_v4';
 
   // คำศัพท์ 25 คำเดิมจากไฟล์ บิงโกงานคอม.docx
@@ -930,6 +960,7 @@
     }
     renderLiveRadar();
     renderVerifyCard();
+    broadcastToProjector();
 
     // Sync reset to active online room (increments roundVersion so players clear marks)
     if (state.online.activeRoomCode && window.BingoOnline) {
@@ -973,6 +1004,7 @@
     $('calledHistoryChips').innerHTML = chips.join('');
     renderLiveRadar();
     renderVerifyCard();
+    broadcastToProjector();
 
     // Sync drawn word to active online room
     if (state.online.activeRoomCode && window.BingoOnline) {
@@ -1547,6 +1579,7 @@
   }
 
   function renderOnlineClaims() {
+    broadcastToProjector();
     const listEl = $('onlineClaimsList');
     const countEl = $('onlineClaimsCount');
     if (!listEl || !countEl) return;
