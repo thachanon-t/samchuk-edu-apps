@@ -1,6 +1,3 @@
--- Combined 1-paste SQL for Cloudflare D1 Console (no Node/Wrangler required)
--- PDPA Policy: Zero PII (stores only room + seat_no for PA1 games)
-
 CREATE TABLE IF NOT EXISTS pa_game_scores (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   week TEXT NOT NULL,
