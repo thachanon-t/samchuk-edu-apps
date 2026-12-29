@@ -83,11 +83,26 @@ export async function onRequestGet(context) {
     "SELECT id, card_number, nickname, claimed_at FROM bingo_claims WHERE room_code = ? ORDER BY id ASC LIMIT 60"
   ).bind(roomCode).all();
 
-  return json({
-    ok: true,
-    room: parseRoomRow(row),
-    claims: (claimsRes.results || []).map(parseClaimRow)
-  });
+  const claimsList = (claimsRes.results || []).map(parseClaimRow);
+  const etag = `W/"${row.updated_at}-${claimsList.length}-${row.next_online_card}"`;
+  if (request.headers.get("if-none-match") === etag) {
+    return new Response(null, {
+      status: 304,
+      headers: { "etag": etag, "cache-control": "no-cache" }
+    });
+  }
+
+  return new Response(
+    JSON.stringify({ ok: true, room: parseRoomRow(row), claims: claimsList }),
+    {
+      status: 200,
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-cache",
+        "etag": etag
+      }
+    }
+  );
 }
 
 export async function onRequestPost(context) {

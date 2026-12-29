@@ -9,7 +9,9 @@
   'use strict';
 
   const PLAYER_SESSION_PREFIX = 'bingo_player_session_d1_v1_';
-  const POLL_MS = 2500;
+  const BASE_POLL_MS = 4000;
+  const MAX_BACKOFF_MS = 30000;
+  const sharedPollers = new Map();
 
   function getFirebaseConfig() { return { provider: 'cloudflare-d1' }; }
   function saveFirebaseConfig() { return { provider: 'cloudflare-d1' }; }
@@ -125,53 +127,117 @@
     await apiPost({ action: 'close', roomCode });
   }
 
-  function subscribeRoom(roomCode, onUpdate, onError) {
-    let stopped = false;
-    let lastJson = '';
+  function getOrCreatePoller(roomCode) {
+    const key = String(roomCode).toUpperCase();
+    if (sharedPollers.has(key)) return sharedPollers.get(key);
+
+    const state = {
+      roomSubs: new Set(),
+      claimSubs: new Set(),
+      timer: null,
+      delay: BASE_POLL_MS,
+      etag: '',
+      lastRoomJson: '',
+      lastClaimsJson: '',
+      closed: false,
+      inFlight: false,
+    };
+
+    function schedule() {
+      if (state.timer) clearTimeout(state.timer);
+      state.timer = null;
+      if (state.closed) return;
+      if (state.roomSubs.size === 0 && state.claimSubs.size === 0) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      state.timer = setTimeout(tick, state.delay);
+    }
+
     async function tick() {
-      if (stopped) return;
+      if (state.closed || state.inFlight) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      state.inFlight = true;
       try {
-        const data = await apiGetRoom(roomCode);
-        const sig = JSON.stringify(data.room);
-        if (sig !== lastJson) {
-          lastJson = sig;
-          onUpdate(data.room);
+        const headers = state.etag ? { 'if-none-match': state.etag } : {};
+        const resp = await fetch(`/api/bingo?room=${encodeURIComponent(key)}`, { cache: 'no-store', headers });
+        if (resp.status === 304) {
+          state.delay = BASE_POLL_MS;
+          return;
+        }
+        const data = await resp.json().catch(() => ({ ok: false, error: 'Invalid server response' }));
+        if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+
+        state.etag = resp.headers.get('etag') || '';
+        state.delay = BASE_POLL_MS;
+
+        const rJson = JSON.stringify(data.room);
+        if (rJson !== state.lastRoomJson) {
+          state.lastRoomJson = rJson;
+          state.roomSubs.forEach((cb) => cb.onUpdate(data.room));
+        }
+
+        const cList = data.claims || [];
+        const cJson = JSON.stringify(cList);
+        if (cJson !== state.lastClaimsJson) {
+          state.lastClaimsJson = cJson;
+          state.claimSubs.forEach((cb) => cb.onUpdate(cList));
+        }
+
+        if (data.room && data.room.status === 'closed') {
+          state.closed = true;
         }
       } catch (err) {
-        if (onError) onError(err);
+        state.delay = Math.min(MAX_BACKOFF_MS, state.delay * 2);
+        state.roomSubs.forEach((cb) => cb.onError && cb.onError(err));
+        state.claimSubs.forEach((cb) => cb.onError && cb.onError(err));
+      } finally {
+        state.inFlight = false;
+        schedule();
       }
     }
-    tick();
-    const timer = setInterval(tick, POLL_MS);
-    return function unsubscribe() {
-      stopped = true;
-      clearInterval(timer);
+
+    function onVisibility() {
+      if (document.visibilityState === 'visible' && !state.closed) {
+        state.delay = BASE_POLL_MS;
+        tick();
+      } else if (state.timer) {
+        clearTimeout(state.timer);
+        state.timer = null;
+      }
+    }
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibility);
+    }
+
+    const api = {
+      addRoomSub(sub) { state.roomSubs.add(sub); tick(); },
+      addClaimSub(sub) { state.claimSubs.add(sub); tick(); },
+      removeSub(sub) {
+        state.roomSubs.delete(sub);
+        state.claimSubs.delete(sub);
+        if (state.roomSubs.size === 0 && state.claimSubs.size === 0) {
+          if (state.timer) clearTimeout(state.timer);
+          if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
+          sharedPollers.delete(key);
+        }
+      },
     };
+    sharedPollers.set(key, api);
+    return api;
+  }
+
+  function subscribeRoom(roomCode, onUpdate, onError) {
+    const poller = getOrCreatePoller(roomCode);
+    const sub = { onUpdate, onError };
+    poller.addRoomSub(sub);
+    return function unsubscribe() { poller.removeSub(sub); };
   }
 
   function subscribeClaims(roomCode, onUpdate, onError) {
-    let stopped = false;
-    let lastJson = '';
-    async function tick() {
-      if (stopped) return;
-      try {
-        const data = await apiGetRoom(roomCode);
-        const list = data.claims || [];
-        const sig = JSON.stringify(list);
-        if (sig !== lastJson) {
-          lastJson = sig;
-          onUpdate(list);
-        }
-      } catch (err) {
-        if (onError) onError(err);
-      }
-    }
-    tick();
-    const timer = setInterval(tick, POLL_MS);
-    return function unsubscribe() {
-      stopped = true;
-      clearInterval(timer);
-    };
+    const poller = getOrCreatePoller(roomCode);
+    const sub = { onUpdate, onError };
+    poller.addClaimSub(sub);
+    return function unsubscribe() { poller.removeSub(sub); };
   }
 
   function getSavedPlayerSession(roomCode) {

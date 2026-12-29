@@ -296,11 +296,32 @@
       document.getElementById("roomCodeBig").textContent = roomCode;
       document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(playUrl)}`;
 
+      let etag = "";
+      let pollDelay = 4000;
+      let timer = null;
+      let closed = false;
+
+      function schedulePoll() {
+        if (timer) clearTimeout(timer);
+        timer = null;
+        if (closed || document.visibilityState === "hidden") return;
+        timer = setTimeout(poll, pollDelay);
+      }
+
       async function poll() {
+        if (closed || document.visibilityState === "hidden") return;
         try {
-          const resp = await fetch(`/api/bingo?room=${encodeURIComponent(roomCode)}`, { cache: "no-store" });
+          const headers = etag ? { "if-none-match": etag } : {};
+          const resp = await fetch(`/api/bingo?room=${encodeURIComponent(roomCode)}`, { cache: "no-store", headers });
+          if (resp.status === 304) {
+            pollDelay = 4000;
+            schedulePoll();
+            return;
+          }
           const data = await resp.json();
-          if (!data.ok || !data.room) return;
+          if (!data.ok || !data.room) { schedulePoll(); return; }
+          etag = resp.headers.get("etag") || "";
+          pollDelay = 4000;
           const r = data.room;
           const words = (r.deckConfig && r.deckConfig.words) || [];
           const called = Array.isArray(r.calledIds) ? r.calledIds : [];
@@ -310,7 +331,11 @@
           document.getElementById("headerTag").textContent = r.headerTag || "#Technology";
           document.getElementById("countPill").textContent = `ขานแล้ว ${called.length} / ${words.length} คำ`;
           document.getElementById("playerPill").textContent = `ออนไลน์ ${r.joinedCount || 0} คน`;
-          document.getElementById("syncStatus").textContent = `ซิงก์สดแล้ว · ห้อง ${roomCode}`;
+          document.getElementById("syncStatus").textContent = r.status === "closed"
+            ? `ห้องปิดแล้ว (หยุดซิงก์ประหยัดโควตา)`
+            : `ซิงก์สดทุก 4 วิ · ห้อง ${roomCode}`;
+
+          if (r.status === "closed") closed = true;
 
           if (called.length === 0) {
             document.getElementById("callSeq").textContent = "พร้อมเริ่มเกม!";
@@ -336,12 +361,17 @@
             banner.classList.remove("show");
           }
         } catch (_e) {
+          pollDelay = Math.min(30000, pollDelay * 2);
           document.getElementById("syncStatus").textContent = "กำลังลองเชื่อมต่อใหม่...";
+        } finally {
+          schedulePoll();
         }
       }
 
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && !closed) { pollDelay = 4000; poll(); }
+      });
       poll();
-      setInterval(poll, 2000);
     }
   </script>
   <script src="/shared/version-badge.js" defer></script>
