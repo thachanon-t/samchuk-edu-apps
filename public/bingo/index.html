@@ -132,7 +132,7 @@
             <div class="form-grid" style="margin-bottom: 14px;">
               <div class="field">
                 <label for="numCardsInput">จำนวนใบที่ไม่ซ้ำ (ใบ)</label>
-                <input type="number" id="numCardsInput" min="1" max="500" value="25" />
+                <input type="number" id="numCardsInput" min="1" max="500" value="100" />
                 <span class="field-hint">แนะนำสร้างเผื่อผู้เล่น 10–20% (เช่น 32 ใบ = 4 แผ่น A4)</span>
               </div>
 
@@ -141,7 +141,7 @@
                   <span>รหัสชุดสุ่ม (Seed 6 หลัก)</span>
                   <button type="button" class="btn btn-secondary btn-sm" id="btnRandomSeed" style="padding:2px 8px; font-size:11px;">🎲 สุ่มใหม่</button>
                 </label>
-                <input type="number" id="seedInput" min="1" max="999999999" placeholder="เว้นว่าง = สุ่มอัตโนมัติ" />
+                <input type="number" id="seedInput" min="1" max="999999999" value="745481" placeholder="เว้นว่าง = สุ่มอัตโนมัติ" />
                 <span class="field-hint">ใส่เลขเดิม + คำเดิม = ได้การ์ดชุดเดิมเป๊ะทุกช่อง 100%</span>
               </div>
             </div>
@@ -428,7 +428,7 @@
         <div id="onlineSetupRow" class="online-controls-row">
           <div class="field" style="max-width: 210px;">
             <label for="onlineStartCardInput">เริ่มแจกออนไลน์ตั้งแต่ใบที่</label>
-            <input type="number" id="onlineStartCardInput" min="1" max="500" value="1" />
+            <input type="number" id="onlineStartCardInput" min="1" max="500" value="33" />
             <span class="field-hint">เช่น พิมพ์กระดาษ 20 ใบ ให้ตั้งเป็น 21</span>
           </div>
 

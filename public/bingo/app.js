@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'research_bingo_studio_v4';
-  const DECK_STORAGE_KEY = 'research_bingo_saved_deck_v4';
+  const STORAGE_KEY = 'research_bingo_studio_v5_d1';
+  const DECK_STORAGE_KEY = 'research_bingo_saved_deck_v5_d1';
   const DECK_HISTORY_KEY = 'research_bingo_deck_history_v4';
 
   // คำศัพท์ 25 คำเดิมจากไฟล์ บิงโกงานคอม.docx
@@ -40,7 +40,7 @@
     size: 5,
     hasFreeCenter: false,
     freeText: 'FREE ★',
-    numCards: 25,
+    numCards: 100,
     useBalancedFrequency: true,
     useStratification: false,
     maxLineOverlap: 3,
@@ -433,7 +433,7 @@
         size: saved.size || 5,
         hasFreeCenter: Boolean(saved.hasFreeCenter),
         freeText: saved.freeText || 'FREE ★',
-        numCards: saved.numCards || 25,
+        numCards: saved.numCards || 100,
         useBalancedFrequency: saved.useBalancedFrequency !== false,
         useStratification: Boolean(saved.useStratification),
         maxLineOverlap: saved.maxLineOverlap || 3,
