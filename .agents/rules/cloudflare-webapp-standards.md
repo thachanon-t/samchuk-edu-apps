@@ -11,4 +11,5 @@ trigger: always_on
    - Validate ค่าทุกฟิลด์ฝั่ง Server เสมอ (`score`, `room`, `seat_no`) และล็อก endpoint ครูด้วย `env.TEACHER_API_KEY` (เก็บใน `.dev.vars` / Cloudflare Dashboard ห้ามฮาร์ดโค้ด)
    - ทุกการเปลี่ยนโครงสร้างตารางต้องเขียนเป็นไฟล์ Migration ใน `db/migrations/000X_<name>.sql`
 4. **Research-Backed Game UX:** ออกแบบเกมแบบ **Intrinsic Integration** (กลไกเกม = ทักษะที่วัดจริง ไม่ใช่แค่ข้อสอบ ก ข ค ง), โหมด Self-Paced ลดความกังวล, มี **Elaborated Immediate Feedback**, และ UI แบบ **Low Cognitive Load** อ่านชัดบนทั้งมือถือและห้องคอม 411
-5. **หลักฐานอ้างอิง:** ดูฐานวิจัยฉบับเต็มได้ที่ `docs/research-foundations.md` ก่อนออกแบบฟีเจอร์ใหม่
+5. **CLI-First Token Economy (`[E]` RAG-MCP / Context Engineering):** ใช้ CLI (`git`, `gh`, `wrangler`) และ `curl` เช็ก endpoint แทนการเปิดเบราว์เซอร์อ่าน DOM หน้า Dashboard (ลดการใช้ token >95% และกิน 0 token ตอนไม่ได้ใช้)
+6. **หลักฐานอ้างอิง:** ดูฐานวิจัยฉบับเต็มได้ที่ `docs/research-foundations.md` ก่อนออกแบบฟีเจอร์ใหม่
