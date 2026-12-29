@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>จอโปรเจกเตอร์ · Samchuk Hybrid Bingo</title>
+  <style>
+    :root {
+      --bg-a: #0f172a;
+      --bg-b: #1e3a8a;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --ok: #22c55e;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: "Sarabun", Tahoma, sans-serif;
+      background: radial-gradient(circle at 20% 20%, var(--bg-b), var(--bg-a) 70%);
+      color: #ffffff;
+      line-height: 1.45;
+      overflow: hidden;
+    }
+    .stage {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 20px 28px;
+      gap: 16px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-tag {
+      background: linear-gradient(135deg, #2563eb, #0891b2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 18px;
+      border: 2px solid var(--gold);
+    }
+    .brand h1 { font-size: 26px; font-weight: 700; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .btn-fs {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      cursor: pointer;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 20px;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      .stage { height: auto; min-height: 100dvh; }
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .hero-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+    }
+    .current-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(37, 99, 235, 0.28), rgba(8, 145, 178, 0.22));
+      border: 2px solid rgba(56, 189, 248, 0.5);
+      border-radius: 24px;
+      padding: 24px 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .call-seq {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .current-word {
+      font-size: clamp(46px, 7.5vw, 108px);
+      font-weight: 700;
+      line-height: 1.25;
+      color: #ffffff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+    .prev-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 20px;
+    }
+    .prev-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .prev-chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .prev-chip {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .prev-chip small { color: var(--accent); margin-right: 6px; font-size: 16px; }
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .side-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .side-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    /* Dual-Coding Mini Win Diagrams (Horizontal / Vertical / Diagonal) */
+    .win-patterns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+    .pattern-item span { display: block; font-size: 13px; color: #e2e8f0; margin-top: 6px; font-weight: 700; }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 4px;
+      border-radius: 6px;
+    }
+    .mini-cell {
+      aspect-ratio: 1 / 1;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 2px;
+    }
+    .mini-cell.on { background: var(--gold); }
+    .qr-wrap { text-align: center; }
+    .qr-wrap img {
+      width: 156px;
+      height: 156px;
+      background: #fff;
+      padding: 8px;
+      border-radius: 12px;
+    }
+    .room-code-big {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+    .bingo-banner {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 12px 20px;
+      font-size: 24px;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4);
+    }
+    .bingo-banner.show { display: block; }
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-tag" id="headerTag">#Technology</span>
+        <h1 id="roomTitle">BINGO! · จอแสดงผลผู้เล่น</h1>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="countPill">ขานแล้ว 0 คำ</span>
+        <span class="pill" id="playerPill">ออนไลน์ 0 คน</span>
+        <button type="button" class="btn-fs" id="fsBtn">⛶ เต็มจอ</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <section class="hero-col">
+        <div class="bingo-banner" id="bingoBanner"></div>
+        <div class="current-box">
+          <div class="call-seq" id="callSeq">รอพิธีกรเริ่มสุ่มขานคำ...</div>
+          <div class="current-word" id="currentWord">เตรียมพร้อม!</div>
+        </div>
+        <div class="prev-strip">
+          <div class="prev-label">คำก่อนหน้าล่าสุด (สำหรับตรวจทาน)</div>
+          <div class="prev-chips" id="prevChips">
+            <span style="color:#94a3b8;font-size:17px;">ยังไม่มีคำก่อนหน้า</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-col">
+        <div class="side-card">
+          <div class="side-title">กติกาชนะ (เรียงครบ 5 ช่อง)</div>
+          <div class="win-patterns" id="winPatterns"></div>
+          <p style="font-size:14px;color:#e2e8f0;margin-top:10px;">
+            1. ฟังคำที่ขานแล้วแตะ/กากบาทช่องบนใบ<br>
+            2. ครบ 5 ช่องแนวใดก็ได้ → ตะโกน/กด <strong>BINGO!</strong>
+          </p>
+        </div>
+
+        <div class="side-card qr-wrap">
+          <div class="side-title">สแกนรับใบออนไลน์ (#33+)</div>
+          <img id="qrImg" alt="QR เข้าร่วมเกมบิงโก">
+          <div class="room-code-big" id="roomCodeBig">------</div>
+          <div style="font-size:13px;color:#cbd5e1;">เข้าเล่นได้ทันที ไม่ซ้ำใบกระดาษ</div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer-note">
+      <span>โรงเรียนสามชุกรัตนโภคาราม · Hybrid Paper + Online Bingo (Cloudflare D1)</span>
+      <span id="syncStatus">กำลังเชื่อมต่อห้อง...</span>
+    </footer>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const roomCode = (params.get("room") || "").trim().toUpperCase();
+
+    // Render 3 Dual-Coding Mini Grids (Row, Column, Diagonal)
+    (function renderWinPatterns() {
+      const patterns = [
+        { label: "แนวนอน", on: new Set([10, 11, 12, 13, 14]) },
+        { label: "แนวตั้ง", on: new Set([2, 7, 12, 17, 22]) },
+        { label: "แนวทแยง", on: new Set([0, 6, 12, 18, 24]) }
+      ];
+      document.getElementById("winPatterns").innerHTML = patterns.map(p => {
+        const cells = Array.from({ length: 25 }, (_, i) => `<div class="mini-cell${p.on.has(i) ? " on" : ""}"></div>`).join("");
+        return `<div class="pattern-item"><div class="mini-grid">${cells}</div><span>${p.label}</span></div>`;
+      }).join("");
+    })();
+
+    document.getElementById("fsBtn").onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+
+    if (!roomCode) {
+      document.getElementById("callSeq").textContent = "ยังไม่ได้ระบุรหัสห้อง";
+      document.getElementById("currentWord").textContent = "เปิดจากปุ่ม 📺 บนหน้าพิธีกร";
+      document.getElementById("syncStatus").textContent = "ไม่พบพารามิเตอร์ ?room=...";
+    } else {
+      const playUrl = `${location.origin}/bingo/play.html?room=${encodeURIComponent(roomCode)}`;
+      document.getElementById("roomCodeBig").textContent = roomCode;
+      document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(playUrl)}`;
+
+      async function poll() {
+        try {
+          const resp = await fetch(`/api/bingo?room=${encodeURIComponent(roomCode)}`, { cache: "no-store" });
+          const data = await resp.json();
+          if (!data.ok || !data.room) return;
+          const r = data.room;
+          const words = (r.deckConfig && r.deckConfig.words) || [];
+          const called = Array.isArray(r.calledIds) ? r.calledIds : [];
+          const claims = Array.isArray(data.claims) ? data.claims : [];
+
+          document.getElementById("roomTitle").textContent = `${r.title || "BINGO!"} · จอโปรเจกเตอร์`;
+          document.getElementById("headerTag").textContent = r.headerTag || "#Technology";
+          document.getElementById("countPill").textContent = `ขานแล้ว ${called.length} / ${words.length} คำ`;
+          document.getElementById("playerPill").textContent = `ออนไลน์ ${r.joinedCount || 0} คน`;
+          document.getElementById("syncStatus").textContent = `ซิงก์สดแล้ว · ห้อง ${roomCode}`;
+
+          if (called.length === 0) {
+            document.getElementById("callSeq").textContent = "พร้อมเริ่มเกม!";
+            document.getElementById("currentWord").textContent = "รอคำแรกจากพิธีกร";
+            document.getElementById("prevChips").innerHTML = `<span style="color:#94a3b8;font-size:17px;">ยังไม่มีคำก่อนหน้า</span>`;
+          } else {
+            const latestId = called[called.length - 1];
+            document.getElementById("callSeq").textContent = `คำล่าสุด (ลำดับที่ ${called.length})`;
+            document.getElementById("currentWord").textContent = words[latestId] || `#${latestId}`;
+
+            const prev = called.slice(0, -1).slice(-5).reverse();
+            document.getElementById("prevChips").innerHTML = prev.length
+              ? prev.map((id, idx) => `<span class="prev-chip"><small>#${called.length - 1 - idx}</small>${words[id] || id}</span>`).join("")
+              : `<span style="color:#94a3b8;font-size:17px;">ยังไม่มีคำก่อนหน้า</span>`;
+          }
+
+          const banner = document.getElementById("bingoBanner");
+          if (claims.length > 0) {
+            const latestClaim = claims[claims.length - 1];
+            banner.textContent = `🎉 มีผู้กด BINGO! · ${latestClaim.playerName} (ใบ #${latestClaim.cardId}) — กำลังตรวจสอบ!`;
+            banner.classList.add("show");
+          } else {
+            banner.classList.remove("show");
+          }
+        } catch (_e) {
+          document.getElementById("syncStatus").textContent = "กำลังลองเชื่อมต่อใหม่...";
+        }
+      }
+
+      poll();
+      setInterval(poll, 2000);
+    }
+  </script>
+  <script src="/shared/version-badge.js" defer></script>
+</body>
+</html>
