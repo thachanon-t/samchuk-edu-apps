@@ -26,6 +26,7 @@ description: >-
    ```
 3. **Expand-and-Contract D1 Migrations (`[G]`):**
    - ไฟล์ใหม่ใน `db/migrations/000X_<name>.sql` ต้องเป็น **Additive-only** (เพิ่มตาราง/คอลัมน์ใหม่ ไม่ลบคอลัมน์ที่โค้ดเก่ายังใช้อยู่) เพื่อให้ Rollback โค้ดเก่าได้โดย DB ไม่พัง
+   - ไฟล์ `db/bootstrap-all.sql` สำหรับวางรันใน Cloudflare D1 Web Console **ห้ามมีบรรทัดคอมเมนต์ `--`** (ป้องกัน Console รวบบรรทัดแล้วขึ้น `No SQL statements detected`)
    - ทดสอบ `--local` ก่อนเสมอ แล้วค่อย `--remote`
 
 ## 3. Rollback 2 ชั้น (เร็วกว่าโฟลเดอร์ `ROLLBACK/` เดิม)
