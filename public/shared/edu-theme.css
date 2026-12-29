@@ -1,0 +1,46 @@
+/* Shared Samchuk Editorial + WCAG 2.2 AA + Thai Typography Tokens (Reuse across all webapps) */
+:root {
+  --edu-bg: #f4f6fa;
+  --edu-card: #ffffff;
+  --edu-navy: #1b365d;
+  --edu-ink: #1b2430;
+  --edu-muted: #4b5563;
+  --edu-ok: #15803d;
+  --edu-ok-bg: #ecfdf3;
+  --edu-err: #b91c1c;
+  --edu-err-bg: #fef2f2;
+  --edu-warn: #b45309;
+  --edu-warn-bg: #fffbeb;
+  --edu-border: #dde3ec;
+  --edu-radius: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  margin: 0;
+  font-family: "Sarabun", Tahoma, sans-serif;
+  background: var(--edu-bg);
+  color: var(--edu-ink);
+  line-height: 1.65;
+}
+
+button, a.btn-link {
+  min-height: 44px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
