@@ -17,8 +17,9 @@
     .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
     label { font-size:14px; font-weight:700; display:block; margin-bottom:4px; }
     input, textarea { width:100%; font-family:inherit; font-size:15px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; }
-    button { font-family:inherit; font-size:15px; font-weight:700; padding:10px 16px; border:none; border-radius:10px; background:var(--navy); color:#fff; cursor:pointer; }
+    button { font-family:inherit; font-size:15px; font-weight:700; padding:10px 16px; border:none; border-radius:10px; background:var(--navy); color:#fff; cursor:pointer; min-height:44px; }
     button.ok { background:var(--ok); }
+    button:disabled { opacity:.45; cursor:not-allowed; }
     .drawn-word { font-size:32px; font-weight:700; color:var(--navy); text-align:center; padding:16px; background:#eef2ff; border-radius:12px; margin:12px 0; }
     .qr-box { text-align:center; padding:12px; background:#f8fafc; border-radius:12px; margin-top:10px; }
     .verify-grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-top:10px; }
@@ -67,7 +68,7 @@
 
         <div class="card">
           <h2 style="margin:0 0 10px;font-size:18px;color:var(--navy);">2. สุ่มขานคำ</h2>
-          <div class="drawn-word" id="currentWord">ยังไม่ได้สุ่มคำ</div>
+          <div class="drawn-word" id="currentWord">กดปุ่ม "เปิดห้องออนไลน์ & สร้าง QR" ด้านบนก่อนเริ่มขานคำ</div>
           <button class="ok" id="drawBtn" style="width:100%;" disabled>สุ่มขานคำถัดไป →</button>
           <div id="drawnList" style="margin-top:10px;font-size:14px;color:var(--muted);"></div>
         </div>

@@ -4,47 +4,56 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ใบเล่นบิงโกออนไลน์ · Samchuk Hybrid Bingo</title>
+  <link rel="stylesheet" href="/shared/edu-theme.css">
   <style>
-    :root { --bg:#f4f6fa; --card:#fff; --navy:#1b365d; --ink:#1b2430; --ok:#15803d; --border:#dde3ec; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:"Sarabun", system-ui, sans-serif; background:var(--bg); color:var(--ink); }
-    .wrap { max-width:520px; margin:0 auto; padding:16px 12px 40px; }
-    header { background:var(--navy); color:#fff; border-radius:14px; padding:14px 18px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+    .wrap { max-width:520px; margin:0 auto; padding:16px 12px 44px; }
+    header { background:var(--edu-navy); color:#fff; border-radius:14px; padding:14px 18px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
     header h1 { margin:0; font-size:20px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
-    input { width:100%; font-family:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; }
-    button { width:100%; font-family:inherit; font-size:17px; font-weight:700; padding:12px; border:none; border-radius:10px; background:var(--navy); color:#fff; cursor:pointer; }
+    .card { background:var(--edu-card); border:1px solid var(--edu-border); border-radius:14px; padding:16px; margin-bottom:12px; }
+    input { width:100%; font-family:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--edu-border); border-radius:10px; margin-bottom:10px; }
+    button { width:100%; font-size:17px; font-weight:700; padding:12px; border:none; border-radius:10px; background:var(--edu-navy); color:#fff; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
     button.bingo-btn { background:#d97706; margin-top:12px; }
-    .latest { text-align:center; padding:10px; background:#eef2ff; border-radius:10px; font-weight:700; color:var(--navy); margin-bottom:10px; }
+    button.secondary { background:#e2e8f0; color:var(--edu-ink); margin-top:8px; font-size:15px; }
+    .latest { text-align:center; padding:10px 12px; background:#eef2ff; border-radius:10px; font-weight:700; color:var(--edu-navy); margin-bottom:8px; }
+    .goal-bar { text-align:center; font-size:14px; font-weight:700; color:var(--edu-ok); margin-bottom:10px; }
+    .toast { text-align:center; font-size:14px; font-weight:700; color:var(--edu-err); min-height:22px; margin-bottom:6px; }
     .board { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; }
     .cell {
       aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; text-align:center;
-      padding:4px; font-size:13px; font-weight:600; border:2px solid var(--border); border-radius:8px; background:#fff; cursor:pointer;
+      padding:4px; font-size:13px; font-weight:600; border:2px solid var(--edu-border); border-radius:8px; background:#fff; cursor:pointer;
+      user-select:none;
     }
-    .cell.marked { background:#dcfce7; border-color:var(--ok); color:var(--ok); }
+    .cell.marked { background:var(--edu-ok-bg); border-color:var(--edu-ok); color:var(--edu-ok); }
+    .cell.win-line { background:#fef3c7; border-color:#d97706; color:#92400e; }
+    .debrief { background:#f8fafc; border:1px solid var(--edu-border); border-radius:12px; padding:14px; margin-top:12px; font-size:15px; }
     .hidden { display:none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <h1>บิงโกออนไลน์</h1>
+      <h1>บิงโกออนไลน์ (Active Mode)</h1>
       <span id="cardBadge" style="font-weight:700;">รอรับใบ</span>
     </header>
 
     <div class="card" id="joinCard">
-      <label style="font-weight:700;display:block;margin-bottom:4px;">รหัสห้อง</label>
+      <label for="roomInput" style="font-weight:700;display:block;margin-bottom:4px;">รหัสห้อง</label>
       <input id="roomInput" placeholder="เช่น SMK411">
-      <label style="font-weight:700;display:block;margin-bottom:4px;">ชื่อเล่น (ไม่ต้องใส่ชื่อ-สกุลจริง)</label>
+      <label for="nickInput" style="font-weight:700;display:block;margin-bottom:4px;">ชื่อเล่น (ไม่ต้องใส่ชื่อ-สกุลจริง)</label>
       <input id="nickInput" placeholder="เช่น ต้น / น้ำ" maxlength="25">
       <button id="joinBtn">รับใบการ์ดออนไลน์ (ไม่ซ้ำใบกระดาษ) →</button>
     </div>
 
     <div class="card hidden" id="boardCard">
-      <div class="latest" id="latestWord">รอพิธีกรสุ่มขานคำ...</div>
+      <div class="latest" id="latestWord">รอพิธีกรสุ่มขานคำ... (กดหาและติ๊กช่องด้วยตัวเอง!)</div>
+      <div class="goal-bar" id="goalBar">ฟังคำที่พิธีกรขาน แล้วแตะช่องบนกระดานของคุณ</div>
+      <div class="toast" id="toastMsg" aria-live="polite"></div>
       <div class="board" id="boardGrid"></div>
-      <button class="bingo-btn" id="bingoBtn">🎉 กด BINGO! ส่งให้พิธีกรตรวจ</button>
-      <div id="claimStatus" style="text-align:center;margin-top:8px;font-size:14px;font-weight:700;color:var(--ok);"></div>
+      <button class="bingo-btn" id="bingoBtn" disabled>🎉 กด BINGO! (ปลดล็อกเมื่อครบ 5 ช่องเรียงแถว)</button>
+      <button class="secondary" id="summaryBtn">สรุปคำศัพท์ที่ออกแล้วในรอบนี้</button>
+      <div id="claimStatus" style="text-align:center;margin-top:8px;font-size:15px;font-weight:700;color:var(--edu-ok);"></div>
+      <div id="debriefBox" class="debrief hidden"></div>
     </div>
   </div>
 
@@ -53,8 +62,17 @@
     const params = new URLSearchParams(location.search);
     if (params.get("room")) document.getElementById("roomInput").value = params.get("room");
 
+    const LINES_5X5 = [
+      [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14], [15,16,17,18,19], [20,21,22,23,24],
+      [0,5,10,15,20], [1,6,11,16,21], [2,7,12,17,22], [3,8,13,18,23], [4,9,14,19,24],
+      [0,6,12,18,24], [4,8,12,16,20]
+    ];
+
     let roomCode = "", nickname = "", cardNo = 0, words = [], cardCells = [];
-    const marked = new Set([12]); // FREE center
+    let drawnSet = new Set();
+    let drawnList = [];
+    let winningLine = null;
+    const marked = new Set();
 
     document.getElementById("joinBtn").onclick = async () => {
       roomCode = document.getElementById("roomInput").value.trim().toUpperCase();
@@ -75,27 +93,63 @@
         ...data.config, words, seed: data.seed, numCards: data.total_cards
       });
       cardCells = deck.cards[cardNo - 1].cells;
+      marked.clear();
+      cardCells.forEach((wid, i) => { if (wid === -1) marked.add(i); });
 
       document.getElementById("cardBadge").textContent = `ใบ #${cardNo}`;
       document.getElementById("joinCard").classList.add("hidden");
       document.getElementById("boardCard").classList.remove("hidden");
       renderBoard();
-      pollDrawn();
+      await pollDrawn();
       setInterval(pollDrawn, 2500);
     };
+
+    function evaluateProgress() {
+      let bestCount = 0;
+      winningLine = null;
+      for (const line of LINES_5X5) {
+        const hitCount = line.filter(i => marked.has(i)).length;
+        if (hitCount > bestCount) bestCount = hitCount;
+        if (hitCount === 5 && !winningLine) winningLine = line;
+      }
+      const bingoBtn = document.getElementById("bingoBtn");
+      const goalBar = document.getElementById("goalBar");
+      if (winningLine) {
+        bingoBtn.disabled = false;
+        bingoBtn.textContent = "🎉 ครบแถวแล้ว! กดส่ง BINGO ให้พิธีกรตรวจ";
+        goalBar.textContent = "ครบ 5 ช่องเรียงแถวแล้ว! กดปุ่ม BINGO ด้านล่างได้เลย";
+      } else {
+        bingoBtn.disabled = true;
+        const left = 5 - bestCount;
+        goalBar.textContent = bestCount > 0 ? `ความคืบหน้า: แถวที่ใกล้สุดขาดอีก ${left} ช่อง` : "ฟังคำที่พิธีกรขาน แล้วแตะช่องบนกระดานของคุณ";
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 2200);
+    }
 
     function renderBoard() {
       const grid = document.getElementById("boardGrid");
       grid.innerHTML = "";
+      const winSet = new Set(winningLine || []);
       cardCells.forEach((wid, i) => {
-        const div = document.createElement("div");
-        div.className = "cell" + (marked.has(i) ? " marked" : "");
+        const div = document.createElement("button");
+        div.type = "button";
+        div.className = "cell" + (winSet.has(i) ? " win-line" : marked.has(i) ? " marked" : "");
         div.textContent = wid === -1 ? "★ FREE" : words[wid];
         div.onclick = () => {
           if (wid === -1) return;
+          if (!drawnSet.has(wid)) {
+            showToast(`คำว่า "${words[wid]}" พิธีกรยังไม่ขานครับ รอฟังก่อนนะ!`);
+            return;
+          }
           if (marked.has(i)) marked.delete(i);
           else marked.add(i);
-          div.classList.toggle("marked");
+          evaluateProgress();
+          renderBoard();
         };
         grid.appendChild(div);
       });
@@ -106,21 +160,38 @@
         const resp = await fetch(`/api/bingo?room=${encodeURIComponent(roomCode)}`);
         const data = await resp.json();
         if (!data.ok) return;
-        const drawn = data.room.drawn_items || [];
-        if (drawn.length) {
-          const last = drawn[drawn.length - 1];
-          document.getElementById("latestWord").textContent = `คำล่าสุด (${drawn.length}): ${words[last]}`;
+        drawnList = data.room.drawn_items || [];
+        drawnSet = new Set(drawnList);
+        if (drawnList.length) {
+          const last = drawnList[drawnList.length - 1];
+          document.getElementById("latestWord").textContent = `คำที่ ${drawnList.length}: ${words[last]}`;
         }
       } catch (_err) {}
     }
 
+    function showDebrief(isWinner) {
+      const box = document.getElementById("debriefBox");
+      const winWords = winningLine ? winningLine.map(i => cardCells[i] === -1 ? "FREE" : words[cardCells[i]]) : [];
+      const drawnWords = drawnList.map(id => words[id]);
+      box.innerHTML = `
+        <strong style="color:var(--edu-navy);">สรุปการเรียนรู้รอบนี้ (Learning Debrief)</strong>
+        ${isWinner && winWords.length ? `<p style="margin:6px 0;"><strong>5 คำที่ทำให้คุณชนะ:</strong> ${winWords.join(" · ")}<br><em>ลองเตรียมอธิบายหน้าที่ของ 1 คำให้เพื่อนฟังก่อนรับรางวัล!</em></p>` : ""}
+        <p style="margin:6px 0 0;color:var(--edu-muted);"><strong>คำที่ออกไปแล้ว (${drawnWords.length} คำ):</strong> ${drawnWords.length ? drawnWords.join(", ") : "ยังไม่มี"}</p>
+      `;
+      box.classList.remove("hidden");
+    }
+
+    document.getElementById("summaryBtn").onclick = () => showDebrief(Boolean(winningLine));
+
     document.getElementById("bingoBtn").onclick = async () => {
+      if (!winningLine) return;
       await fetch("/api/bingo", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "claim", room_code: roomCode, card_number: cardNo, nickname })
       });
       document.getElementById("claimStatus").textContent = `✓ ส่งใบ #${cardNo} ให้พิธีกรตรวจแล้ว!`;
+      showDebrief(true);
     };
   </script>
 </body>
