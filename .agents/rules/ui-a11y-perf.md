@@ -17,4 +17,10 @@ globs: "public/**"
    - ปุ่มทั่วไป ≥ `24×24px`, ปุ่มหลัก/ปุ่มยืนยัน ≥ `44×44px` และห้ามวางปุ่มลบในโซนนิ้วโป้งกดพลาดง่าย
    - **สงวนมุมขวาล่าง (`bottom: 10px; right: 12px`):** ห้ามวางปุ่มหรือข้อความ footer ทับมุมขวาล่าง (เว้น `padding-right: 140px` ที่ footer) เพราะสงวนไว้ให้ `/shared/version-badge.js`
 5. **ไม่บล็อกการซูม & ไม่ล้นจอ 320px (`[N]` SC 1.4.4 / 1.4.10):** ห้ามใส่ `user-scalable=no`, ตารางข้อมูลเลื่อนแนวนอนได้เฉพาะตัวตาราง, รองรับ `prefers-reduced-motion`
-6. **Performance Budget (`[N]` Core Web Vitals):** `LCP ≤ 2.5s`, `INP ≤ 200ms`, `CLS ≤ 0.1` (กำหนดขนาดรูป/QR ล่วงหน้ากันหน้าจอกระตุก)
+6. **Zero-CLS & Zero-Occlusion Stage Layout (`[N]` Core Web Vitals `CLS ≤ 0.1` / `[E]` Mayer Spatial Contiguity):**
+   - ห้ามวางคำใบ้/เฉลยซ้อนทับบนภาพหรือกระดานหลักด้วย `position: absolute` — ใช้แผงข้อมูลด้านข้างที่ **จองพื้นที่คงที่ตลอดเกม** (แสดงการ์ดกติกาตอนว่าง) เพื่อไม่ให้กรอบภาพกระโดดขยับ (`CLS = 0.00`)
+7. **Hick's Law, Top-Layer Popover & Explicit State Reset (`[E]` Hick 1952 / `[N]` W3C Popover):**
+   - หน้าเวทีเกมแสดง **ปุ่มหลัก ≤ 4 ปุ่ม** ใน Floating Dock และ **≤ 3 ปุ่ม** ใน Slim HUD — ยุบเครื่องมือรองเข้าปุ่ม `⚙ เมนู` ตัวเดียว
+   - ห้ามวาง Popover/Dropdown ไว้ใน `<header>` ที่มี `overflow` (จะโดนตัดขอบเกิด scrollbar จิ๋ว) — ต้องวางนอก `<header>` ด้วย `position: fixed; z-index: 9999` พร้อมปิดด้วย `Esc` / คลิกนอกกล่อง
+   - สถานะชั่วคราว (คำใบ้/Toast) ต้องมีปุ่ม `✕` และฟังก์ชัน `clear*()` ที่ล้างทั้ง state + DOM ทุกจุดเปลี่ยนรอบ (`reveal`, `next`, `reset`)
+8. **Performance Budget (`[N]` Core Web Vitals):** `LCP ≤ 2.5s`, `INP ≤ 200ms`, `CLS ≤ 0.1` (กำหนดขนาดรูป/QR ล่วงหน้ากันหน้าจอกระตุก)
