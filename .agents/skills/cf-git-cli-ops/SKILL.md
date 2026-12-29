@@ -17,9 +17,10 @@ description: >-
 
 ## 2. Release & Version Control Workflow (แทน `release/patch/` เดิม)
 1. **ห้ามแก้สดบน `main` สำหรับฟีเจอร์ใหญ่:** แตก branch `feat/<slug>` หรือ `fix/<slug>` แล้ว `git push -u origin <branch>` → Cloudflare Pages สร้าง **Preview URL** อัตโนมัติให้ทดสอบก่อน merge เข้า `main`
-2. **Semantic Versioning Tags & `version.json` Sync:** เมื่อขึ้นเวอร์ชันใช้งานจริงในห้องเรียน ให้แก้เลขเวอร์ชันใน `public/version.json` ให้ตรงกับ Tag ก่อน commit + tag เสมอ:
+2. **Semantic Versioning Tags + Dual Changelog (`CHANGELOG.md` + `public/version.json`):**
+   - บันทึกรายละเอียดเชิงเทคนิค (ไฟล์ที่เปลี่ยน, เหตุผล, migration, ผลวัดโควตา) ลงใน `CHANGELOG.md` ที่ root สำหรับทีม Dev/Git
+   - อัปเดต `public/version.json` ด้วยข้อความสั้นเข้าใจง่ายสำหรับผู้ใช้หน้าเว็บ (ไม่ใส่ศัพท์เทคนิค) ให้เลขเวอร์ชันตรงกับ Git Tag ก่อน commit + tag:
    ```zsh
-   # อัปเดต public/version.json เป็น v1.x.y แล้วจึง commit + tag
    git tag -a v1.x.y -m "Release v1.x.y: ..."
    git push origin main --tags
    ```
