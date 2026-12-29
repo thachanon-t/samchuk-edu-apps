@@ -1,198 +1,171 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ใบเล่นบิงโกออนไลน์ · Samchuk Hybrid Bingo</title>
-  <link rel="stylesheet" href="/shared/edu-theme.css">
-  <style>
-    .wrap { max-width:520px; margin:0 auto; padding:16px 12px 44px; }
-    header { background:var(--edu-navy); color:#fff; border-radius:14px; padding:14px 18px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
-    header h1 { margin:0; font-size:20px; }
-    .card { background:var(--edu-card); border:1px solid var(--edu-border); border-radius:14px; padding:16px; margin-bottom:12px; }
-    input { width:100%; font-family:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--edu-border); border-radius:10px; margin-bottom:10px; }
-    button { width:100%; font-size:17px; font-weight:700; padding:12px; border:none; border-radius:10px; background:var(--edu-navy); color:#fff; }
-    button:disabled { opacity:.45; cursor:not-allowed; }
-    button.bingo-btn { background:#d97706; margin-top:12px; }
-    button.secondary { background:#e2e8f0; color:var(--edu-ink); margin-top:8px; font-size:15px; }
-    .latest { text-align:center; padding:10px 12px; background:#eef2ff; border-radius:10px; font-weight:700; color:var(--edu-navy); margin-bottom:8px; }
-    .goal-bar { text-align:center; font-size:14px; font-weight:700; color:var(--edu-ok); margin-bottom:10px; }
-    .toast { text-align:center; font-size:14px; font-weight:700; color:var(--edu-err); min-height:22px; margin-bottom:6px; }
-    .board { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; }
-    .cell {
-      aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; text-align:center;
-      padding:4px; font-size:13px; font-weight:600; border:2px solid var(--edu-border); border-radius:8px;
-      background:#fff; color:var(--edu-ink); cursor:pointer; user-select:none;
-    }
-    .cell.marked { background:var(--edu-ok-bg); border-color:var(--edu-ok); color:var(--edu-ok); }
-    .cell.win-line { background:#fef3c7; border-color:#d97706; color:#92400e; }
-    .debrief { background:#f8fafc; border:1px solid var(--edu-border); border-radius:12px; padding:14px; margin-top:12px; font-size:15px; }
-    .hidden { display:none; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e40af" />
+  <title>BINGO Player — เล่นบิงโกออนไลน์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="player.css" />
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>บิงโกออนไลน์ (Active Mode)</h1>
-      <span id="cardBadge" style="font-weight:700;">รอรับใบ</span>
-    </header>
+  <div class="player-shell">
+    <!-- SCREEN 1: JOIN / SETUP -->
+    <section id="joinScreen" class="screen active">
+      <div class="join-card">
+        <div class="join-brand">
+          <div class="join-logo">BINGO!</div>
+          <p id="joinSubtitle">กรอกชื่อเล่นและรหัสห้องจากหน้าจอพิธีกร</p>
+        </div>
 
-    <div class="card" id="joinCard">
-      <label for="roomInput" style="font-weight:700;display:block;margin-bottom:4px;">รหัสห้อง</label>
-      <input id="roomInput" placeholder="เช่น SMK411">
-      <label for="nickInput" style="font-weight:700;display:block;margin-bottom:4px;">ชื่อเล่น (ไม่ต้องใส่ชื่อ-สกุลจริง)</label>
-      <input id="nickInput" placeholder="เช่น ต้น / น้ำ" maxlength="25">
-      <button id="joinBtn">รับใบการ์ดออนไลน์ (ไม่ซ้ำใบกระดาษ) →</button>
-    </div>
+        <div id="modeBadge" class="mode-pill online">🌐 โหมดออนไลน์ Real-time</div>
 
-    <div class="card hidden" id="boardCard">
-      <div class="latest" id="latestWord">รอพิธีกรสุ่มขานคำ... (กดหาและติ๊กช่องด้วยตัวเอง!)</div>
-      <div class="goal-bar" id="goalBar">ฟังคำที่พิธีกรขาน แล้วแตะช่องบนกระดานของคุณ</div>
-      <div class="toast" id="toastMsg" aria-live="polite"></div>
-      <div class="board" id="boardGrid"></div>
-      <button class="bingo-btn" id="bingoBtn" disabled>🎉 กด BINGO! (ปลดล็อกเมื่อครบ 5 ช่องเรียงแถว)</button>
-      <button class="secondary" id="summaryBtn">สรุปคำศัพท์ที่ออกแล้วในรอบนี้</button>
-      <div id="claimStatus" style="text-align:center;margin-top:8px;font-size:15px;font-weight:700;color:var(--edu-ok);"></div>
-      <div id="debriefBox" class="debrief hidden"></div>
+        <form id="joinForm" class="join-form">
+          <div id="roomCodeField" class="p-field">
+            <label for="inputRoomCode">รหัสห้อง (Room Code 6 หลัก)</label>
+            <input
+              type="text"
+              id="inputRoomCode"
+              maxlength="8"
+              autocomplete="off"
+              autocapitalize="characters"
+              placeholder="เช่น K7M9P2"
+              required
+            />
+          </div>
+
+          <div class="p-field">
+            <label for="inputPlayerName">ชื่อเล่นของคุณ</label>
+            <input
+              type="text"
+              id="inputPlayerName"
+              maxlength="30"
+              autocomplete="nickname"
+              placeholder="เช่น น้องต้นกล้า"
+              required
+            />
+          </div>
+
+          <!-- Offline card picker (shown only in Offline QR fallback mode) -->
+          <div id="offlineCardField" class="p-field hidden">
+            <label for="inputOfflineCardId">เลือกหมายเลขใบบิงโก (<span id="offlineCardRange">1–25</span>)</label>
+            <div class="offline-card-row">
+              <input type="number" id="inputOfflineCardId" min="1" max="500" value="1" />
+              <button type="button" id="btnRandomOfflineCard" class="p-btn p-btn-secondary">🎲 สุ่มใบ</button>
+            </div>
+            <span class="p-hint">หากเล่นพร้อมเพื่อน ควรเลือกเลขใบไม่ให้ซ้ำกัน</span>
+          </div>
+
+          <div id="joinError" class="p-alert error hidden"></div>
+
+          <button type="submit" id="btnJoinGame" class="p-btn p-btn-primary p-btn-lg">
+            เข้าร่วมเกม
+          </button>
+        </form>
+
+        <div id="offlineModeNote" class="join-footer-note hidden">
+          โหมดออฟไลน์: การ์ดนี้สร้างจากรหัสชุดเดียวกับพิธีกร 100% สามารถกดติ๊กคำเองตามเสียงประกาศได้เลยแม้ไม่มีอินเทอร์เน็ต
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE GAME -->
+    <section id="gameScreen" class="screen">
+      <header class="p-topbar">
+        <div class="p-topbar-left">
+          <span class="p-card-badge" id="gameCardBadge">ใบ #01</span>
+          <span class="p-player-name" id="gamePlayerName">ผู้เล่น</span>
+        </div>
+        <div class="p-topbar-right">
+          <span class="conn-dot online" id="connStatusPill">● ออนไลน์</span>
+          <button type="button" class="p-icon-btn" id="btnShowHistory" title="ดูประวัติคำที่ขานแล้ว">
+            📋 <span id="historyCountLabel">0</span>
+          </button>
+          <button type="button" class="p-icon-btn" id="btnLeaveGame" title="เปลี่ยนห้อง/ออก">
+            ↩
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Called Word Ticker (Online Mode) -->
+      <div id="liveWordBanner" class="live-word-banner">
+        <div class="live-word-meta">
+          <span id="liveRoundText">รอพิธีกรเริ่มขานคำ...</span>
+          <span id="liveRoomText" class="live-room-code"></span>
+        </div>
+        <div class="live-word-value" id="liveCurrentWord">เตรียมพร้อม!</div>
+      </div>
+
+      <!-- Offline Info Banner (Offline Mode) -->
+      <div id="offlineGameBanner" class="offline-game-banner hidden">
+        <span>📴 โหมดออฟไลน์ — แตะช่องคำที่ได้ยินจากพิธีกรเพื่อกากบาท</span>
+        <button type="button" id="btnResetOfflineMarks" class="p-btn-link">ล้างรอยติ๊ก</button>
+      </div>
+
+      <!-- Status / Near-Miss Strip -->
+      <div id="statusStrip" class="status-strip hidden"></div>
+
+      <!-- Bingo Card Grid -->
+      <div class="p-board-wrap">
+        <div class="p-board-header">
+          <span id="boardTitle">BINGO!</span>
+          <span id="boardTag">#Technology</span>
+        </div>
+        <div id="playerGrid" class="p-grid"></div>
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div class="p-bottom-bar">
+        <div class="p-progress-info">
+          <span id="daubProgressText">ติ๊กแล้ว 0 / 25 ช่อง</span>
+          <span id="strictModeHint" class="p-strict-hint"></span>
+        </div>
+        <button type="button" id="btnClaimBingo" class="p-btn-bingo" disabled>
+          🎉 กดบิงโก! (BINGO!)
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="playerToast" class="p-toast hidden"></div>
+
+  <!-- Called History Modal -->
+  <div id="historyModal" class="p-modal hidden" role="dialog" aria-modal="true">
+    <div class="p-modal-sheet">
+      <div class="p-modal-header">
+        <h3>ประวัติคำที่ขานไปแล้ว (<span id="modalHistoryCount">0</span>)</h3>
+        <button type="button" class="p-icon-btn" id="btnCloseHistory">✕</button>
+      </div>
+      <div id="modalHistoryList" class="p-history-list">
+        <p class="p-hint">ยังไม่มีคำที่ถูกขาน</p>
+      </div>
     </div>
   </div>
 
-  <script src="./bingo-engine.js"></script>
-  <script>
-    const params = new URLSearchParams(location.search);
-    if (params.get("room")) document.getElementById("roomInput").value = params.get("room");
+  <!-- Bingo Celebration Modal -->
+  <div id="bingoModal" class="p-modal hidden" role="dialog" aria-modal="true">
+    <div class="p-modal-sheet bingo-celebration">
+      <div class="celebration-emoji">🏆🎉</div>
+      <h2 id="bingoModalTitle">BINGO! ยินดีด้วย!</h2>
+      <p id="bingoModalDetail">ส่งรายชื่อถึงหน้าจอพิธีกรเรียบร้อยแล้ว กรุณาชูหน้าจอนี้ให้พิธีกรตรวจสอบ</p>
+      <div class="celebration-ticket">
+        <div class="ticket-row"><span>ผู้เล่น</span><strong id="ticketName">-</strong></div>
+        <div class="ticket-row"><span>หมายเลขใบ</span><strong id="ticketCardId">#01</strong></div>
+        <div class="ticket-row"><span>จำนวนแถว</span><strong id="ticketLines">1 แถว</strong></div>
+        <div class="ticket-row"><span>สถานะ</span><strong id="ticketStatus">ยืนยันแล้ว ✓</strong></div>
+      </div>
+      <button type="button" id="btnCloseBingoModal" class="p-btn p-btn-primary p-btn-lg">
+        กลับไปดูการ์ด
+      </button>
+    </div>
+  </div>
 
-    const LINES_5X5 = [
-      [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14], [15,16,17,18,19], [20,21,22,23,24],
-      [0,5,10,15,20], [1,6,11,16,21], [2,7,12,17,22], [3,8,13,18,23], [4,9,14,19,24],
-      [0,6,12,18,24], [4,8,12,16,20]
-    ];
-
-    let roomCode = "", nickname = "", cardNo = 0, words = [], cardCells = [];
-    let drawnSet = new Set();
-    let drawnList = [];
-    let winningLine = null;
-    const marked = new Set();
-
-    document.getElementById("joinBtn").onclick = async () => {
-      roomCode = document.getElementById("roomInput").value.trim().toUpperCase();
-      nickname = document.getElementById("nickInput").value.trim() || "ผู้เล่นออนไลน์";
-      if (!roomCode) { alert("กรุณากรอกรหัสห้อง"); return; }
-
-      const resp = await fetch("/api/bingo", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "join", room_code: roomCode })
-      });
-      const data = await resp.json();
-      if (!data.ok) { alert(data.error || "เข้าห้องไม่สำเร็จ"); return; }
-
-      cardNo = data.card_number;
-      words = data.words;
-      const deck = window.BingoEngine.generateDeck({
-        ...data.config, words, seed: data.seed, numCards: data.total_cards
-      });
-      cardCells = deck.cards[cardNo - 1].cells;
-      marked.clear();
-      cardCells.forEach((wid, i) => { if (wid === -1) marked.add(i); });
-
-      document.getElementById("cardBadge").textContent = `ใบ #${cardNo}`;
-      document.getElementById("joinCard").classList.add("hidden");
-      document.getElementById("boardCard").classList.remove("hidden");
-      renderBoard();
-      await pollDrawn();
-      setInterval(pollDrawn, 2500);
-    };
-
-    function evaluateProgress() {
-      let bestCount = 0;
-      winningLine = null;
-      for (const line of LINES_5X5) {
-        const hitCount = line.filter(i => marked.has(i)).length;
-        if (hitCount > bestCount) bestCount = hitCount;
-        if (hitCount === 5 && !winningLine) winningLine = line;
-      }
-      const bingoBtn = document.getElementById("bingoBtn");
-      const goalBar = document.getElementById("goalBar");
-      if (winningLine) {
-        bingoBtn.disabled = false;
-        bingoBtn.textContent = "🎉 ครบแถวแล้ว! กดส่ง BINGO ให้พิธีกรตรวจ";
-        goalBar.textContent = "ครบ 5 ช่องเรียงแถวแล้ว! กดปุ่ม BINGO ด้านล่างได้เลย";
-      } else {
-        bingoBtn.disabled = true;
-        const left = 5 - bestCount;
-        goalBar.textContent = bestCount > 0 ? `ความคืบหน้า: แถวที่ใกล้สุดขาดอีก ${left} ช่อง` : "ฟังคำที่พิธีกรขาน แล้วแตะช่องบนกระดานของคุณ";
-      }
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toastMsg");
-      el.textContent = msg;
-      setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 2200);
-    }
-
-    function renderBoard() {
-      const grid = document.getElementById("boardGrid");
-      grid.innerHTML = "";
-      const winSet = new Set(winningLine || []);
-      cardCells.forEach((wid, i) => {
-        const div = document.createElement("button");
-        div.type = "button";
-        div.className = "cell" + (winSet.has(i) ? " win-line" : marked.has(i) ? " marked" : "");
-        div.textContent = wid === -1 ? "★ FREE" : words[wid];
-        div.onclick = () => {
-          if (wid === -1) return;
-          if (!drawnSet.has(wid)) {
-            showToast(`คำว่า "${words[wid]}" พิธีกรยังไม่ขานครับ รอฟังก่อนนะ!`);
-            return;
-          }
-          if (marked.has(i)) marked.delete(i);
-          else marked.add(i);
-          evaluateProgress();
-          renderBoard();
-        };
-        grid.appendChild(div);
-      });
-    }
-
-    async function pollDrawn() {
-      try {
-        const resp = await fetch(`/api/bingo?room=${encodeURIComponent(roomCode)}`);
-        const data = await resp.json();
-        if (!data.ok) return;
-        drawnList = data.room.drawn_items || [];
-        drawnSet = new Set(drawnList);
-        if (drawnList.length) {
-          const last = drawnList[drawnList.length - 1];
-          document.getElementById("latestWord").textContent = `คำที่ ${drawnList.length}: ${words[last]}`;
-        }
-      } catch (_err) {}
-    }
-
-    function showDebrief(isWinner) {
-      const box = document.getElementById("debriefBox");
-      const winWords = winningLine ? winningLine.map(i => cardCells[i] === -1 ? "FREE" : words[cardCells[i]]) : [];
-      const drawnWords = drawnList.map(id => words[id]);
-      box.innerHTML = `
-        <strong style="color:var(--edu-navy);">สรุปการเรียนรู้รอบนี้ (Learning Debrief)</strong>
-        ${isWinner && winWords.length ? `<p style="margin:6px 0;"><strong>5 คำที่ทำให้คุณชนะ:</strong> ${winWords.join(" · ")}<br><em>ลองเตรียมอธิบายหน้าที่ของ 1 คำให้เพื่อนฟังก่อนรับรางวัล!</em></p>` : ""}
-        <p style="margin:6px 0 0;color:var(--edu-muted);"><strong>คำที่ออกไปแล้ว (${drawnWords.length} คำ):</strong> ${drawnWords.length ? drawnWords.join(", ") : "ยังไม่มี"}</p>
-      `;
-      box.classList.remove("hidden");
-    }
-
-    document.getElementById("summaryBtn").onclick = () => showDebrief(Boolean(winningLine));
-
-    document.getElementById("bingoBtn").onclick = async () => {
-      if (!winningLine) return;
-      await fetch("/api/bingo", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "claim", room_code: roomCode, card_number: cardNo, nickname })
-      });
-      document.getElementById("claimStatus").textContent = `✓ ส่งใบ #${cardNo} ให้พิธีกรตรวจแล้ว!`;
-      showDebrief(true);
-    };
-  </script>
+  <script src="bingo-engine.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="online-sync.js"></script>
+  <script src="player.js"></script>
 </body>
 </html>

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research-Backed Bingo Studio — สร้างใบงานบิงโกเชิงคณิตศาสตร์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style id="dynamicPageStyle">@page { size: A4 landscape; margin: 0; }</style>
+</head>
+<body class="print-mode-cards">
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">B5</div>
+        <div>
+          <h1>Research-Backed Bingo Studio</h1>
+          <p>ออกแบบใบบิงโกด้วย BIBD, Anti-Collision &amp; Monte Carlo Simulation</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="setup" role="tab">
+          1. ตั้งค่า &amp; คลังคำ
+        </button>
+        <button class="nav-tab" data-tab="preview" role="tab">
+          2. จัดหน้า &amp; พิมพ์ A4 <span class="badge" id="badgeCardCount">0 ใบ</span>
+        </button>
+        <button class="nav-tab" data-tab="sim" role="tab">
+          3. จำลองผล (Monte Carlo)
+        </button>
+        <button class="nav-tab" data-tab="caller" role="tab">
+          4. โหมดพิธีกรขานคำ
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- TAB 1: SETUP & WORD POOL -->
+    <section id="tab-setup" class="tab-panel active no-print">
+      <div id="researchAdvisor" class="advisor-box warning">
+        <div class="advisor-icon">📊</div>
+        <div style="flex:1;">
+          <strong id="advisorTitle">กำลังวิเคราะห์สัดส่วนคำ...</strong>
+          <p id="advisorDetail"></p>
+          <div class="advisor-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btnPlanA">
+              ใช้แผน A: เพิ่มเป็น 50 คำ (ตาราง 5×5 Optimal)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPlanB">
+              ใช้แผน B: คง 25 คำเดิม (ปรับตารางเป็น 4×4)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPlanOriginal">
+              ใช้ชุดเดิมเป๊ะ (25 คำ / 5×5)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Left: Word Pool -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">คลังคำศัพท์ (Word Pool) — เพิ่ม/ลบได้อิสระ</h2>
+              <p class="panel-subtitle">พิมพ์เพิ่มทีละคำ กด × เพื่อลบ หรือคลิกคำแนะนำหมวดคอมพิวเตอร์ด้านล่าง</p>
+            </div>
+            <span class="badge" id="wordCountBadge">0 คำ</span>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: 10px;">
+            <button class="btn btn-secondary btn-sm" id="btnPresetDocx25">คำเดิมจากไฟล์ (25 คำ)</button>
+            <button class="btn btn-secondary btn-sm" id="btnPresetCom50">งานคอม 50 คำ (แนะนำ)</button>
+            <button class="btn btn-secondary btn-sm" id="btnPreset75">งานคอม 75 คำ (สากล)</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              นำเข้า .txt/.csv
+              <input type="file" id="fileImport" accept=".txt,.csv" hidden />
+            </label>
+          </div>
+
+          <div class="word-add-bar">
+            <input type="text" id="newWordInput" placeholder="พิมพ์คำศัพท์ใหม่แล้วกด Enter หรือปุ่ม + เพิ่มคำ..." />
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddWord">+ เพิ่มคำ</button>
+          </div>
+
+          <div id="wordChipsBox" class="word-chips-box"></div>
+
+          <div class="suggest-bank" id="suggestBank">
+            <div class="suggest-bank-header">
+              <span class="suggest-bank-title">💡 คลังคำแนะนำหมวดคอมพิวเตอร์ (คลิกเพื่อเพิ่มเข้าชุดคำ)</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAddAllSuggested">+ เพิ่มทั้งหมดให้ครบ 50 คำ</button>
+            </div>
+            <div id="suggestChips" class="suggest-chips"></div>
+          </div>
+
+          <details class="bulk-details">
+            <summary>แก้ไขแบบข้อความทั้งหมด (Copy / Paste หลายบรรทัด)</summary>
+            <textarea id="wordInput" style="margin-top:8px; min-height:160px;" placeholder="พิมพ์คำศัพท์ที่ต้องการลงที่นี่ (1 คำต่อ 1 บรรทัด)..."></textarea>
+          </details>
+
+          <div class="btn-row" style="margin-top: 10px; justify-content: space-between;">
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-sm" id="btnDedup">ลบคำซ้ำ &amp; จัดระเบียบ</button>
+              <button class="btn btn-secondary btn-sm" id="btnClearWords">ล้างทั้งหมด</button>
+            </div>
+            <span class="field-hint" id="poolStatsHint">คำที่ไม่ซ้ำ: 0 คำ</span>
+          </div>
+        </div>
+
+        <!-- Right: Parameters & Combinatorial Rules -->
+        <div>
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">ขนาดตาราง &amp; จำนวนใบ</h2>
+                <p class="panel-subtitle">เลือกสเปกของใบบิงโกและจำนวนผู้เล่น</p>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom: 14px;">
+              <label>ขนาดตาราง (Grid Size)</label>
+              <div class="seg-group" id="gridSizeGroup">
+                <button type="button" class="seg-btn" data-size="3">3×3 (9 ช่อง)</button>
+                <button type="button" class="seg-btn" data-size="4">4×4 (16 ช่อง)</button>
+                <button type="button" class="seg-btn active" data-size="5">5×5 (25 ช่อง)</button>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 14px;">
+              <div class="field">
+                <label for="numCardsInput">จำนวนใบที่ไม่ซ้ำ (ใบ)</label>
+                <input type="number" id="numCardsInput" min="1" max="500" value="25" />
+                <span class="field-hint">แนะนำสร้างเผื่อผู้เล่น 10–20% (เช่น 32 ใบ = 4 แผ่น A4)</span>
+              </div>
+
+              <div class="field">
+                <label for="seedInput">
+                  <span>รหัสชุดสุ่ม (Seed 6 หลัก)</span>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnRandomSeed" style="padding:2px 8px; font-size:11px;">🎲 สุ่มใหม่</button>
+                </label>
+                <input type="number" id="seedInput" min="1" max="999999999" placeholder="เว้นว่าง = สุ่มอัตโนมัติ" />
+                <span class="field-hint">ใส่เลขเดิม + คำเดิม = ได้การ์ดชุดเดิมเป๊ะทุกช่อง 100%</span>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom: 14px;">
+              <label for="freeTextInput">ข้อความช่องฟรี (ถ้าเปิดช่องกลาง FREE)</label>
+              <input type="text" id="freeTextInput" value="FREE ★" />
+            </div>
+
+            <label class="checkbox-row" id="freeCenterRow">
+              <input type="checkbox" id="chkFreeCenter" />
+              <div>
+                <strong>เปิดช่องกลางเป็น FREE (ฟรี 1 ช่อง)</strong>
+                <span>ถ้าปิด = ใช้คำเต็ม 25 ช่อง (5×5) | ถ้าเปิด = ใช้ 24 คำ + ช่องกลางฟรี</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">อัลกอริทึมเชิงคณิตศาสตร์ (Research-Backed)</h2>
+                <p class="panel-subtitle">ควบคุมความยุติธรรมและลดโอกาสบิงพร้อมกัน</p>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkBibd" checked />
+                <div>
+                  <strong>BIBD Balanced Word Frequency</strong>
+                  <span>เกลี่ยความถี่ของทุกคำในสำรับให้เท่ากัน (ต่างกันไม่เกิน 1 ครั้ง)</span>
+                </div>
+              </label>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkStratify" />
+                <div>
+                  <strong>Column Stratification (แบ่งกลุ่มคำตามคอลัมน์แบบ B-I-N-G-O)</strong>
+                  <span>แบ่งคลังคำเป็นกลุ่มตามจำนวนคอลัมน์ ช่วยให้ผู้เล่นหาคำเร็วขึ้นและครบทุกหมวด</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 16px;">
+              <div class="field">
+                <label for="maxLineOverlapInput">
+                  <span>จำกัดคำซ้ำต่อ "แถวชนะ" (t)</span>
+                  <span id="recommendedTBadge" class="badge">แนะนำ: 3</span>
+                </label>
+                <select id="maxLineOverlapInput">
+                  <option value="1">ไม่เกิน 1 คำ/แถว (เข้มมาก — เหมาะกับ 3×3)</option>
+                  <option value="2">ไม่เกิน 2 คำ/แถว (เข้ม — เหมาะกับ 4×4)</option>
+                  <option value="3" selected>ไม่เกิน 3 คำ/แถว (มาตรฐาน — เหมาะกับ 5×5)</option>
+                  <option value="4">ไม่เกิน 4 คำ/แถว (แค่ห้ามแถวซ้ำ 100%)</option>
+                </select>
+                <span class="field-hint">ตรวจทุกคู่แถวชนะแบบไม่สนลำดับคำ (Set)</span>
+              </div>
+
+              <div class="field">
+                <label for="maxCardOverlapInput">จำกัดคำซ้ำรวมทั้งใบ (%)</label>
+                <input type="number" id="maxCardOverlapInput" min="20" max="100" step="5" value="75" />
+                <span class="field-hint">ทำงานอัตโนมัติเมื่อจำนวนคำในคลัง &gt; จำนวนช่องบนใบ</span>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-lg" id="btnGenerate">
+              สร้างชุดใบบิงโก &amp; ตรวจสอบคุณภาพ
+            </button>
+
+            <div id="generateStatus" class="field-hint" style="margin-top:8px; text-align:center;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PREVIEW & PRINT A4 -->
+    <section id="tab-preview" class="tab-panel">
+      <div class="panel no-print" style="margin-bottom: 16px;">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">จัดหน้าพิมพ์กระดาษ A4</h2>
+            <p class="panel-subtitle" id="printSummaryText">เลือกจำนวนใบต่อแผ่น A4 ขนาดตัวอักษร และรูปแบบการตัดกระดาษ</p>
+          </div>
+          <div class="btn-row">
+            <select id="deckHistoryPreviewSelect" title="สลับดูชุดการ์ดที่เคยสร้าง/พิมพ์" style="max-width:230px; font-size:12px; padding:6px 8px;"></select>
+            <button class="btn btn-secondary btn-sm" id="btnRegeneratePreview">สุ่มชุดใหม่</button>
+            <button class="btn btn-secondary btn-sm" id="btnExportJson">บันทึกไฟล์ (.json)</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              โหลดไฟล์ (.json)
+              <input type="file" id="fileImportDeckPreview" accept=".json" hidden />
+            </label>
+            <button class="btn btn-secondary btn-sm" id="btnPrintCallerSheet">พิมพ์ใบขานคำพิธีกร</button>
+            <button class="btn btn-success" id="btnPrintCards">พิมพ์ใบบิงโก (A4 / PDF)</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom: 14px;">
+          <label>จำนวนใบบิงโกต่อกระดาษ A4 (1 แผ่น)</label>
+          <div class="seg-group" id="cardsPerPageGroup">
+            <button type="button" class="seg-btn" data-perpage="1">1 ใบ/แผ่น (ใหญ่พิเศษ)</button>
+            <button type="button" class="seg-btn" data-perpage="2">2 ใบ/แผ่น (A5)</button>
+            <button type="button" class="seg-btn" data-perpage="4">4 ใบ/แผ่น (2×2)</button>
+            <button type="button" class="seg-btn" data-perpage="6">6 ใบ/แผ่น (กะทัดรัด)</button>
+            <button type="button" class="seg-btn active" data-perpage="8">8 ใบ/แผ่น (เล็กแบบเดิม)</button>
+            <button type="button" class="seg-btn" data-perpage="9">9 ใบ/แผ่น (3×3 จิ๋ว)</button>
+          </div>
+        </div>
+
+        <div class="print-toolbar">
+          <div class="field">
+            <label for="headerStyleSelect">รูปแบบหัวการ์ด</label>
+            <select id="headerStyleSelect">
+              <option value="tech" selected>Tech BINGO! (หัวชิป + #Tag)</option>
+              <option value="classic">แถบสีคลาสสิก (Classic Banner)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="orientationSelect">แนวกระดาษ A4</label>
+            <select id="orientationSelect">
+              <option value="landscape" selected>แนวนอน (Landscape — แบบตัวอย่าง)</option>
+              <option value="portrait">แนวตั้ง (Portrait)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="cardTitleInput">โลโก้ / หัวการ์ด</label>
+            <input type="text" id="cardTitleInput" value="BINGO!" />
+          </div>
+
+          <div class="field">
+            <label for="headerTagInput">ข้อความมุมขวาบน (#Tag)</label>
+            <input type="text" id="headerTagInput" value="#Technology" placeholder="เช่น #Technology" />
+          </div>
+
+          <div class="field">
+            <label for="colHeadersInput">หัวคอลัมน์ (คั่นด้วย , หรือเว้นว่าง)</label>
+            <input type="text" id="colHeadersInput" placeholder="เช่น B,I,N,G,O" value="" />
+          </div>
+
+          <div class="field">
+            <label for="cardFooterInput">ข้อความท้ายการ์ด (เว้นว่างเพื่อซ่อน)</label>
+            <input type="text" id="cardFooterInput" placeholder="เช่น บิงโก 1 แถวรับของรางวัล!" value="" />
+          </div>
+
+          <div class="field">
+            <label for="accentColorInput">สีธีมการ์ด</label>
+            <select id="accentColorInput">
+              <option value="#111827" selected>ขาว-ดำคมชัด (ประหยัดหมึก/แบบตัวอย่าง)</option>
+              <option value="#1e40af">น้ำเงินวิชาการ (Royal Blue)</option>
+              <option value="#0f766e">เขียวมรกต (Teal)</option>
+              <option value="#7c3aed">ม่วงสดใส (Violet)</option>
+              <option value="#be123c">แดงเบอร์กันดี (Rose)</option>
+              <option value="#c2410c">ส้มอิฐ (Orange)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="fontScaleInput">
+              <span>ขนาดตัวอักษร</span>
+              <span id="fontScaleVal">100%</span>
+            </label>
+            <input type="range" id="fontScaleInput" min="0.7" max="1.45" step="0.05" value="1" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <label class="checkbox-row" style="padding: 6px 10px;">
+            <input type="checkbox" id="chkCutLines" checked />
+            <div><strong>แสดงเส้นประสำหรับตัดกระดาษ</strong></div>
+          </label>
+          <label class="checkbox-row" style="padding: 6px 10px;">
+            <input type="checkbox" id="chkShowCardId" checked />
+            <div><strong>แสดงเลขใบ (#01, #02...)</strong></div>
+          </label>
+        </div>
+      </div>
+
+      <div id="previewStage" class="preview-stage"></div>
+    </section>
+
+    <!-- TAB 3: MONTE CARLO LAB & AUDIT -->
+    <section id="tab-sim" class="tab-panel no-print">
+      <div class="panel" style="margin-bottom: 16px;">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Monte Carlo Simulation (จำลองการเล่นจริงบนชุดการ์ดปัจจุบัน)</h2>
+            <p class="panel-subtitle">สุ่มลำดับการขานคำหลายพันเกมเพื่อวัดโอกาสบิงพร้อมกันและรอบจบเกมที่แม่นยำ</p>
+          </div>
+          <button class="btn btn-primary" id="btnRunSim">รันจำลองใหม่</button>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="simTrialsInput">จำนวนรอบจำลอง (Trials)</label>
+            <select id="simTrialsInput">
+              <option value="1000">1,000 เกม (เร็วมาก)</option>
+              <option value="3000" selected>3,000 เกม (มาตรฐาน)</option>
+              <option value="5000">5,000 เกม (ละเอียดสูง)</option>
+              <option value="10000">10,000 เกม (แม่นยำมาก)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="simStopRoundInput">
+              <span>จำลองจำกัดเวลา: หยุดขานคำที่รอบ (K)</span>
+              <span id="simStopRoundVal" class="badge">รอบที่ 10</span>
+            </label>
+            <input type="range" id="simStopRoundInput" min="3" max="50" value="10" />
+            <span class="field-hint">ใช้วัดว่าถ้างานมีเวลาจำกัด (ขานได้แค่ K คำ) โอกาสที่ยังไม่มีใครบิงเลยคือกี่ %</span>
+          </div>
+
+          <div class="field">
+            <label>ชุดการ์ดที่กำลังทดสอบ</label>
+            <div class="pill-row" id="simDeckSummary"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="simKpiGrid">
+        <div class="kpi-card">
+          <div class="kpi-label">โอกาสบิงพร้อมกันหลายคน (Tie)</div>
+          <div class="kpi-value" id="kpiTieRate">-</div>
+          <div class="kpi-sub" id="kpiTieSub">เฉลี่ยผู้ชนะรอบแรก - คน</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">รอบเฉลี่ยที่มีคนบิงแรก</div>
+          <div class="kpi-value" id="kpiAvgRound">-</div>
+          <div class="kpi-sub" id="kpiRoundSub">มัธยฐาน - | 95% จบในรอบ -</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiNoBingoLabel">โอกาสไม่บิงเลย (ถ้าหยุดรอบ 10)</div>
+          <div class="kpi-value" id="kpiNoBingo">-</div>
+          <div class="kpi-sub" id="kpiPigeonhole">การันตีบิง 100% ภายในรอบ -</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Anti-Collision Audit</div>
+          <div class="kpi-value" id="kpiSharedLines">-</div>
+          <div class="kpi-sub" id="kpiOverlapSub">ซ้ำสูงสุดต่อแถว - คำ | ซ้ำเฉลี่ยทั้งใบ -%</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">การกระจายตัวของรอบที่มีคนบิงแรก</h3>
+              <p class="panel-subtitle">แท่งสีน้ำเงิน = บิงภายในรอบที่กำหนด | แท่งสีเทา = เลยรอบที่กำหนด</p>
+            </div>
+          </div>
+          <div class="chart-container">
+            <div id="roundDistChart" class="bar-chart"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">BIBD Word Frequency Audit</h3>
+              <p class="panel-subtitle" id="bibdAuditSubtitle">ตรวจสอบความสม่ำเสมอของจำนวนครั้งที่แต่ละคำปรากฏบนการ์ด</p>
+            </div>
+          </div>
+          <div id="wordFreqGrid" class="freq-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIVE CALLER & CARD VERIFIER -->
+    <section id="tab-caller" class="tab-panel no-print">
+      <!-- Online Hybrid Room Panel -->
+      <div class="panel online-host-panel" id="onlineHostPanel">
+        <div class="panel-header" style="margin-bottom: 10px;">
+          <div>
+            <h2 class="panel-title">🌐 ห้องเล่นออนไลน์ &amp; QR Code (Hybrid: กระดาษ + มือถือ)</h2>
+            <p class="panel-subtitle">ให้ผู้เล่นสแกน QR เข้ามารับการ์ดจากสำรับ BIBD เดียวกันแบบ Real-time หรือโหมดออฟไลน์สำรอง</p>
+          </div>
+          <div class="btn-row">
+            <span class="online-status-pill idle" id="onlineStatusBadge">⚪ ยังไม่เปิดห้องออนไลน์</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnOpenFirebaseModal">⚙️ ตั้งค่า Firebase</button>
+          </div>
+        </div>
+
+        <div id="onlineSetupRow" class="online-controls-row">
+          <div class="field" style="max-width: 210px;">
+            <label for="onlineStartCardInput">เริ่มแจกออนไลน์ตั้งแต่ใบที่</label>
+            <input type="number" id="onlineStartCardInput" min="1" max="500" value="1" />
+            <span class="field-hint">เช่น พิมพ์กระดาษ 20 ใบ ให้ตั้งเป็น 21</span>
+          </div>
+
+          <label class="checkbox-row" style="padding: 8px 12px; align-self: center;">
+            <input type="checkbox" id="chkStrictDaub" checked />
+            <div>
+              <strong>Strict Daubing</strong>
+              <span>ผู้เล่นติ๊กได้เฉพาะคำที่ขานแล้ว (กันกดมั่ว)</span>
+            </div>
+          </label>
+
+          <div class="btn-row" style="margin-left: auto; align-self: center;">
+            <button type="button" class="btn btn-primary" id="btnCreateOnlineRoom">
+              🌐 เปิดห้องออนไลน์ (Real-time)
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnShowOfflineQr">
+              📴 สร้าง QR โหมดออฟไลน์
+            </button>
+          </div>
+        </div>
+
+        <div id="onlineActiveBar" class="online-active-bar hidden">
+          <div class="online-room-summary">
+            <div>
+              <span class="field-hint">รหัสห้อง (Room Code)</span>
+              <div class="online-room-code-text" id="onlineRoomCodeDisplay">------</div>
+            </div>
+            <div class="online-metric">
+              <span class="field-hint">ผู้เล่นออนไลน์</span>
+              <strong id="onlineJoinedCount">0 คน</strong>
+            </div>
+            <div class="online-metric">
+              <span class="field-hint">ช่วงใบออนไลน์</span>
+              <strong id="onlineCardRangeDisplay">#01+</strong>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnShowOnlineQr">📱 แสดง QR ขึ้นจอใหญ่</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCopyOnlineUrl">📋 คัดลอกลิงก์</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnShowOfflineQrActive">📴 QR สำรองออฟไลน์</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnCloseOnlineRoom">🛑 ปิดห้อง</button>
+          </div>
+        </div>
+
+        <div id="onlineHostAlert" class="field-hint" style="margin-top: 8px;"></div>
+
+        <!-- Real-time BINGO Claims Feed -->
+        <div id="onlineClaimsBox" class="online-claims-box hidden">
+          <div class="online-claims-header">
+            <strong>🏆 รายชื่อผู้กด BINGO! แบบ Real-time (เรียงตามเวลาที่กด)</strong>
+            <span class="badge" id="onlineClaimsCount">0 คน</span>
+          </div>
+          <div id="onlineClaimsList" class="online-claims-list">
+            <span class="field-hint">ยังไม่มีผู้เล่นกดปุ่ม BINGO! ในรอบนี้</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="caller-stage">
+            <div class="caller-round" id="callerRoundLabel">พร้อมเริ่มเกม — เหลือ 0 คำ</div>
+            <div class="caller-current-word" id="callerCurrentWord">กดปุ่มเพื่อสุ่มขานคำ</div>
+            <div class="btn-row" style="justify-content:center;">
+              <button class="btn btn-success" id="btnDrawWord" style="font-size:15px; padding:11px 24px;">
+                สุ่มขานคำถัดไป
+              </button>
+              <button class="btn btn-secondary" id="btnResetCaller">เริ่มเกมใหม่</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">ประวัติคำที่ขานไปแล้ว (<span id="calledCountBadge">0</span>)</h3>
+                <p class="panel-subtitle">เรียงจากคำล่าสุดไปเก่าสุด</p>
+              </div>
+            </div>
+            <div id="calledHistoryChips" class="history-chips">
+              <span class="field-hint">ยังไม่มีคำที่ถูกขาน</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">ตรวจใบบิงโกผู้ชนะ (Card Verifier)</h3>
+              <p class="panel-subtitle" id="callerDeckInfo">กรอกเลขใบ (#) เพื่อเช็กทันทีว่าผู้เล่นบิงโกจริงหรือไม่</p>
+            </div>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              โหลดไฟล์ (.json)
+              <input type="file" id="fileImportDeckCaller" accept=".json" hidden />
+            </label>
+          </div>
+
+          <div class="field" style="margin-bottom: 10px;">
+            <label for="deckHistoryCallerSelect">เลือกชุดการ์ดจากประวัติ (หรือพิมพ์รหัสชุด 6 หลักด้านล่างเพื่อกู้คืน)</label>
+            <select id="deckHistoryCallerSelect"></select>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: 12px;">
+            <input type="number" id="restoreSeedInput" placeholder="รหัสชุด 6 หลัก (เช่น 482915)" style="flex:1; min-width:170px;" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btnRestoreBySeed">กู้คืนด้วยรหัสชุด</button>
+          </div>
+
+          <div class="radar-box" id="liveRadarBox">
+            <div class="radar-header">
+              <div class="radar-title">
+                <span>📡 สแกนอัตโนมัติทุกรอบ</span>
+                <span class="badge" id="radarTotalCardsBadge">0 ใบ</span>
+              </div>
+              <label class="spoiler-switch" title="ซ่อนเลขใบเมื่อต่อหน้าจอขึ้นโปรเจกเตอร์">
+                <input type="checkbox" id="chkHideSpoiler" checked />
+                <span class="spoiler-switch-track"></span>
+                <span class="spoiler-switch-label" id="spoilerSwitchLabel">🙈 ซ่อนเลขใบ (กันสปอยล์)</span>
+              </label>
+            </div>
+
+            <div class="radar-counters">
+              <div class="radar-stat" id="radarWinnerStat">
+                <div class="radar-stat-label">🏆 บิงโกแล้ว</div>
+                <div class="radar-stat-value" id="radarWinnerCount">0 ใบ</div>
+              </div>
+              <div class="radar-stat" id="radarNearMissStat">
+                <div class="radar-stat-label">🔥 รออีก 1 ช่อง</div>
+                <div class="radar-stat-value" id="radarNearMissCount">0 ใบ</div>
+              </div>
+            </div>
+
+            <div id="radarDetails" class="radar-details"></div>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: 12px;">
+            <input type="number" id="verifyCardIdInput" min="1" value="1" style="width: 110px;" />
+            <button class="btn btn-primary btn-sm" id="btnVerifyCard">ตรวจใบนี้</button>
+          </div>
+
+          <div id="verifyResultBanner" class="advisor-box info" style="margin-bottom:10px;">
+            <div class="advisor-icon">🔍</div>
+            <div>
+              <strong id="verifyResultTitle">เลือกเลขใบเพื่อตรวจสอบ</strong>
+              <p id="verifyResultDetail">ระบบจะไฮไลต์คำที่ขานแล้ว (สีฟ้า) และแถวที่บิงโก (สีเขียว)</p>
+            </div>
+          </div>
+
+          <div id="verifyCardGrid" class="verify-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hidden Printable Master Caller Sheet -->
+  <div id="callerSheetPrint" class="caller-sheet-print"></div>
+
+  <!-- Projector QR Code Modal -->
+  <div id="qrModal" class="studio-modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="studio-modal-box qr-modal-box">
+      <div class="studio-modal-header">
+        <div>
+          <h3 id="qrModalTitle">สแกน QR Code เพื่อเข้าร่วมเล่นบิงโก</h3>
+          <p id="qrModalSubtitle" class="field-hint">เปิดกล้องมือถือสแกน หรือพิมพ์ลิงก์ด้านล่าง</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseQrModal">✕ ปิด</button>
+      </div>
+
+      <div id="qrRoomCodeBanner" class="qr-room-code-banner hidden">
+        <span>รหัสห้อง:</span>
+        <strong id="qrModalRoomCode">------</strong>
+      </div>
+
+      <div id="qrSvgWrap" class="qr-svg-wrap"></div>
+
+      <div class="qr-url-row">
+        <input type="text" id="qrUrlInput" readonly />
+        <button type="button" class="btn btn-primary btn-sm" id="btnCopyQrUrl">คัดลอกลิงก์</button>
+        <a id="qrTestLink" href="play.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">เปิดหน้าผู้เล่น ↗</a>
+      </div>
+      <div id="qrFileProtocolWarn" class="advisor-box warning hidden" style="margin-bottom:0; margin-top:8px;">
+        <div class="advisor-icon">⚠️</div>
+        <div>
+          <strong>กำลังเปิดไฟล์แบบ file:// ในเครื่อง</strong>
+          <p>มือถือจะสแกนเปิดลิงก์ file:// ไม่ได้ กรุณาอัปโหลดขึ้น GitHub Pages / Vercel หรือรันผ่าน Local Server ในวง Wi-Fi เดียวกัน (ดูคู่มือใน ONLINE-SETUP.md)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Config Modal -->
+  <div id="firebaseConfigModal" class="studio-modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="studio-modal-box">
+      <div class="studio-modal-header">
+        <div>
+          <h3>⚙️ ตั้งค่า Firebase Firestore (โหมดออนไลน์ Real-time)</h3>
+          <p class="field-hint">วางโค้ด firebaseConfig จาก Firebase Console เพื่อบันทึกไว้ในเบราว์เซอร์นี้ (หรือใส่ในไฟล์ firebase-config.js)</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseFirebaseModal">✕ ปิด</button>
+      </div>
+
+      <div class="field">
+        <label for="firebaseConfigTextarea">วาง firebaseConfig (JSON หรือ JS Object จาก Firebase Console)</label>
+        <textarea id="firebaseConfigTextarea" style="min-height:150px; font-family:monospace; font-size:12px;" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-project.firebaseapp.com",
+  "projectId": "your-project",
+  "appId": "1:123456:web:abcdef"
+}'></textarea>
+        <span class="field-hint">ดูวิธีสร้าง Firebase ฟรี 5 นาที + Security Rules ได้ในไฟล์ <code>ONLINE-SETUP.md</code></span>
+      </div>
+
+      <div id="firebaseConfigStatus" class="field-hint"></div>
+
+      <div class="btn-row" style="justify-content:space-between; margin-top:8px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnClearFirebaseConfig">ล้างค่าที่บันทึกไว้</button>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCancelFirebaseModal">ยกเลิก</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveFirebaseConfig">บันทึกการตั้งค่า</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="bingo-engine.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="online-sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
