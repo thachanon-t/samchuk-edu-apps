@@ -2,29 +2,42 @@
 name: cf-git-cli-ops
 description: >-
   Run token-efficient CLI-first GitHub (gh/git), Cloudflare Pages, and D1 SQLite (wrangler)
-  operations, migrations, and endpoint verification without browser DOM overhead.
+  operations, Semantic Version releases, preview deploys, instant rollback, and D1 Time Travel.
 ---
 
-# GitHub + Cloudflare Pages + D1 CLI-First Operations (`cf-git-cli-ops`)
+# GitHub + Cloudflare Pages + D1 Release & Rollback Ops (`cf-git-cli-ops`)
 
-ใช้ขั้นตอนนี้อย่างเป็นระบบสำหรับงาน Git, GitHub, Cloudflare Pages และ D1 เพื่อประหยัด Token (>95% เทียบกับการเปิดเบราว์เซอร์อ่าน DOM) และลดข้อผิดพลาดเชิงปฏิบัติการ `[E][G]`
+ใช้ขั้นตอนนี้อย่างเป็นระบบแทนระบบ `release/patch/` ของ XAMPP เดิม โดยอิงหลัก **Immutable Atomic Deployment (`12-Factor V`)**, **DORA Elite Delivery `[E]`**, และ **CLI-First Token Economy (`RAG-MCP` `[E]`)**
 
-## 1. ลำดับชั้นเครื่องมือ (CLI-First Hierarchy)
-1. **Git + SSH (`git`):** แตก branch `feat/<name>`, commit แบบ atomic, `git push origin main` เพื่อทริกเกอร์ Cloudflare Pages Auto-Deploy (~20 tokens)
-2. **GitHub CLI (`gh`):** จัดการ repo, visibility (`gh repo edit --visibility private`), PR, และ Issue ผ่าน JSON สั้น ๆ แทนเปิดหน้าเว็บ
-3. **Cloudflare Wrangler (`npx wrangler`):**
-   - ทดสอบในเครื่อง: `npx wrangler pages dev public --d1=DB=samchuk-edu-db --local`
-   - รัน Migration ในเครื่องก่อนเสมอ: `npx wrangler d1 migrations apply samchuk-edu-db --local`
-   - รัน Migration บน Production (เฉพาะไฟล์ใน `db/migrations/` ห้ามสั่ง `DROP TABLE` สด): `npx wrangler d1 migrations apply samchuk-edu-db --remote`
-   - ตรวจข้อมูล D1 แบบ read-only: `npx wrangler d1 execute samchuk-edu-db --remote --command "SELECT week, room, COUNT(*) FROM pa_game_scores GROUP BY week, room"`
-4. **Endpoint Verification (`curl`):** ตรวจหลัง Deploy ด้วย `curl -fsS https://samchuk-edu-apps.pages.dev/api/health` เสมอ
+## 1. ลำดับชั้นเครื่องมือ (CLI-First ประหยัด Token >95%)
+1. **Git + SSH (`git`):** แตก branch, commit แบบ atomic, ติด Semantic Tag (`v1.0.0`), และ `git push` ทริกเกอร์ Auto-Deploy
+2. **GitHub CLI (`gh`):** จัดการ repo, visibility, PR และ Release Notes ผ่าน CLI
+3. **Cloudflare Wrangler (`npx wrangler`):** รัน local dev, apply D1 migrations, query อ่านผล, และ D1 Time Travel
+4. **Verification (`curl`):** ตรวจ `/api/health` หลัง deploy ทุกครั้ง
 
-## 2. กฎความปลอดภัย & Config Sync
-- ทุกครั้งที่เพิ่ม key ใหม่ใน `wrangler.toml` หรือ `.dev.vars` ต้องเพิ่ม placeholder ลงใน `wrangler.toml.example` ใน commit เดียวกัน
-- ห้าม commit `.env`, `.dev.vars`, `wrangler.toml` (ที่มี ID จริง), หรือ secrets ใด ๆ เข้า Git
-- ไม่เปิด MCP Server แบบ Eager สำหรับงานที่ CLI ทำได้เร็วกว่าและกิน 0 token ตอนไม่ได้ใช้ (`RAG-MCP`, Gan & Sun 2025 `[E]`)
+## 2. Release & Version Control Workflow (แทน `release/patch/` เดิม)
+1. **ห้ามแก้สดบน `main` สำหรับฟีเจอร์ใหญ่:** แตก branch `feat/<slug>` หรือ `fix/<slug>` แล้ว `git push -u origin <branch>` → Cloudflare Pages สร้าง **Preview URL** อัตโนมัติให้ทดสอบก่อน merge เข้า `main`
+2. **Semantic Versioning Tags:** เมื่อขึ้นเวอร์ชันใช้งานจริงในห้องเรียน ให้ติด tag ทุกครั้ง:
+   ```zsh
+   git tag -a v1.0.0 -m "Release v1.0.0: W11 PDPA + Hybrid Bingo #745481"
+   git push origin --tags
+   ```
+3. **Expand-and-Contract D1 Migrations (`[G]`):**
+   - ไฟล์ใหม่ใน `db/migrations/000X_<name>.sql` ต้องเป็น **Additive-only** (เพิ่มตาราง/คอลัมน์ใหม่ ไม่ลบคอลัมน์ที่โค้ดเก่ายังใช้อยู่) เพื่อให้ Rollback โค้ดเก่าได้โดย DB ไม่พัง
+   - ทดสอบ `--local` ก่อนเสมอ แล้วค่อย `--remote`
 
-## 3. การตรวจรับก่อนจบงาน (Verification)
-- รัน `git status -s` ยืนยันไม่มีไฟล์ขยะหรือ secrets ค้าง
-- รัน `./.agents/scripts/validate-agents.sh` ให้ได้ `0 FAIL, 0 WARN`
-- ยืนยัน `curl -fsS https://samchuk-edu-apps.pages.dev/api/health` คืน `"d1":"connected"` หลัง Deploy
+## 3. Rollback 2 ชั้น (เร็วกว่าโฟลเดอร์ `ROLLBACK/` เดิม)
+- **ชั้นที่ 1 — Rollback โค้ด (ไม่ทำลายประวัติ Git):**
+  - *ฉุกเฉิน (2 วินาที):* Cloudflare Pages → Deployments → **Rollback to this deployment** (สลับกลับ snapshot เดิมทันที)
+  - *ถาวร (Audit Trail 100%):* `git revert <bad-sha> && git push origin main` *(ห้าม `git push --force`)*
+- **ชั้นที่ 2 — Rollback ฐานข้อมูล D1 (Point-in-Time Recovery):**
+  - Cloudflare D1 มี **Time Travel** สำรองย้อนหลังทุกนาที (7 วันบน Free Plan):
+    ```zsh
+    npx wrangler d1 time-travel info samchuk-edu-db
+    npx wrangler d1 time-travel restore samchuk-edu-db --timestamp="YYYY-MM-DDTHH:MM:SSZ"
+    ```
+
+## 4. การตรวจรับก่อนจบงาน (Verification)
+- `git status -s` สะอาด ไม่มี secrets หรือ `.dev.vars`
+- `./.agents/scripts/validate-agents.sh` ผ่าน `0 FAIL, 0 WARN`
+- `curl -fsS https://samchuk-edu-apps.pages.dev/api/health` คืน `"d1":"connected"`
